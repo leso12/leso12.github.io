@@ -1239,7 +1239,9 @@ async function fetchReading(body,signal,onWait){
     if(!res.ok||!data.reading)throw apiError(data,"해석을 받지 못했습니다. 다시 시도하세요.");
     return data;
   }
-  return pollJob(data.jobId,signal,onWait,Date.now()-(data.elapsedSeconds||0)*1000);
+  const done=await pollJob(data.jobId,signal,onWait,Date.now()-(data.elapsedSeconds||0)*1000);
+  done.cached=false;   // 방금 새로 만든 결과 (서버 조회 응답의 cached 표시는 '저장소에서 읽음'이라는 뜻)
+  return done;
 }
 const WAIT_NOTE="보통 5~7분 걸려요. 화면을 끄거나 창을 닫아도 서버에서 계속 만들어지고, 24시간 안에 이 사이트를 다시 열면 결과가 바로 떠요.";
 function showWaiting(id,sec){
