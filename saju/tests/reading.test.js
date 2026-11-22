@@ -384,3 +384,9 @@ test('a reading cut off by a server restart is reported quickly and can be retri
   hang?.();
  }finally{clearReadingsForTests();globalThis.fetch=prev;if(old)process.env.ANTHROPIC_API_KEY=old;else delete process.env.ANTHROPIC_API_KEY;}
 });
+
+test('readings are organised by life topics with plain titles and conclusion-first chapters',()=>{
+ const prompt=buildPrompt(sanitize(chart),false);
+ for(const k of ['①타고난 성격','⑤일과 적성','⑦연애와 결혼','주제명 — 이 사람에 대한 구체적인 결론 한 줄','이렇게 보는 이유는','비유만으로 끝나는 문장','이 사주를 한마디로 하면','따로 만들지 말고'])
+  assert.ok(prompt.includes(k),k);
+});
