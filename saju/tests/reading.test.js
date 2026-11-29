@@ -105,12 +105,10 @@ test('separate focus chapters preserve long explanations and chart-based timing'
  assert.equal(result.sections.length,8);
 });
 
-test('new prompt asks for straightforward everyday Korean plus original detail',()=>{
+test('prompt keeps technical terms out of the main text and uses fixed plain names',()=>{
  const prompt=buildPrompt(sanitize(chart),false);
- assert.match(prompt,/일반 성인/);
- assert.match(prompt,/쉽게 말하면|생활말/);
- assert.match(prompt,/basis/);
- assert.match(prompt,/depth|깊이|기존 깊이/);
+ for(const k of ['중학생도','쉬운 이름','나를 단련하는 압박의 기운','태어난 날 자리','basis에만 적어라','45자 이내','전문용어에 괄호 풀이를 붙이는 방식도 본문에서는 쓰지 마라'])
+  assert.ok(prompt.includes(k),k);
 });
 
 // Anthropic 스트리밍(SSE) 응답 흉내: 텍스트를 여러 조각으로 나눠 보낸다.
@@ -310,10 +308,10 @@ test('paragraph breaks in long text survive sanitizing (no more wall of text)',(
  assert.equal(r.sections[0].title.includes('\n'),false);
 });
 
-test('prompt asks for paragraphs and per-field plain explanations of jargon',()=>{
+test('prompt asks for paragraphs and chapters that stand on their own',()=>{
  const prompt=buildPrompt(sanitize(chart),false);
  assert.ok(prompt.includes('(\\n\\n)'),'asks for blank-line paragraphs');
- for(const k of ['재생관','살인상생','각 필드','closing(마무리)'])assert.ok(prompt.includes(k),k);
+ for(const k of ['그 장만 읽어도 이해되게','closing(마무리)','한자 없이 한글 간지'])assert.ok(prompt.includes(k),k);
 });
 
 import net from 'node:net';
