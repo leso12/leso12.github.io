@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>이직 공고 찾기</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1b19;--sub:#6b6862;--line:#e4e1da;--acc:#2f5d50;--acc2:#e7efe9;--hi:#b4441e;--hiBg:#fbeae3;--mid:#5b5b9a;--midBg:#ecebf7;--warn:#8a6100;--warnBg:#fdf3d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px}
+h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.tabs{display:flex;gap:6px;margin:14px 0 0}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;color:var(--sub)}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button,input,select,textarea{font:inherit}
+.btn{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=number],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px}
+.pills button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:700}
+.pills button.lock{background:var(--warnBg);border-color:#e9d38f;color:var(--warn);cursor:default}
+.pills small{opacity:.7;margin-left:2px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--acc);background:var(--acc2);border-radius:999px;margin:0 6px 6px 0;font-size:14px}
+.chip span{padding:4px 4px 4px 11px;color:var(--acc);font-weight:600}
+.chip button{border:0;background:none;padding:4px 10px 4px 4px;cursor:pointer;color:var(--acc);font-size:15px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--sub);cursor:pointer}
+.drop.over{border-color:var(--acc);background:var(--acc2)}
+.files{list-style:none;padding:0;margin:8px 0 0;font-size:13px}
+.files li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+.status{font-size:13px;color:var(--sub);min-height:20px;margin-top:8px}
+.status.ok{color:var(--acc)} .status.err{color:var(--hi)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stats button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center}
+.stats button b{display:block;font-size:22px}
+.stats button span{font-size:12px;color:var(--sub)}
+.stats button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px;margin:8px 0}
+@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.stats b{font-size:18px}}
+ul.list{list-style:none;padding:0;margin:10px 0 0}
+ul.list li{display:flex;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:12px 2px}
+ul.list li.closed{opacity:.55}
+ul.list .t{font-weight:800;font-size:16px;color:var(--ink);text-decoration:none}
+ul.list a.t:hover{text-decoration:underline}
+.m{font-size:13px;color:var(--sub)}
+.why{font-size:13px;margin-top:3px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;margin-right:5px;vertical-align:2px}
+.t-new{background:var(--acc);color:#fff}.t-x{background:#ddd;color:#555}.t-hi{background:var(--hiBg);color:var(--hi)}.t-mid{background:var(--midBg);color:var(--mid)}.t-sent{background:#eee;color:#666}
+.est{color:var(--warn)}
+.dd{min-width:84px;text-align:right;font-weight:800;white-space:nowrap}
+.dd small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.dd.urgent{color:var(--hi)}
+.empty{color:var(--sub);padding:14px 0}
+.note{background:var(--warnBg);border-radius:10px;padding:10px 12px;font-size:13px;color:#5b4500;margin:10px 0}
+table.adm{width:100%;border-collapse:collapse;font-size:14px}
+table.adm td,table.adm th{border-top:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
+.linkbox{display:flex;gap:6px;margin-top:6px}
+.linkbox input{font-size:12px}
+.sw{display:flex;align-items:center;gap:8px;font-weight:600}
+.hide{display:none!important}
+.more{text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>이직 공고 찾기</h1>
+<div class="sub" id="hello">사람인·잡코리아에서 조건에 맞는 진행 중 공고를 매일 저녁 모아 드려요.</div>
+
+<!-- 링크 없음 -->
+<section class="card hide" id="noLink">
+  <h2>링크로 들어와 주세요</h2>
+  <p>이 페이지는 받은 개인 링크(주소 끝에 <code>#k=</code>가 붙은 것)로 열어야 내 공고가 보여요. 링크는 비밀번호처럼 다른 사람에게 보내지 마세요.</p>
+</section>
+
+<!-- 관리자 -->
+<section class="card hide" id="admin">
+  <h2>사람 관리</h2>
+  <div class="sub">사람마다 개인 링크가 따로 있어요. 링크를 친구에게 보내면 친구는 로그인 없이 자기 조건을 바꾸고 공고를 볼 수 있어요.</div>
+  <table class="adm"><thead><tr><th>이름</th><th>상태</th><th>공고</th><th></th></tr></thead><tbody id="admRows"></tbody></table>
+  <div class="row" style="margin-top:12px">
+    <input type="text" id="newName" placeholder="새 사람 이름 (예: 민지)" maxlength="40" style="flex:1;min-width:160px">
+    <button class="btn pri" id="addPerson">사람 추가</button>
+  </div>
+  <div class="status" id="admMsg" role="status"></div>
+</section>
+
+<!-- 개인 화면 -->
+<div class="hide" id="me">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabBoard" aria-selected="true" aria-controls="board">내 공고</button>
+    <button role="tab" id="tabCond" aria-selected="false" aria-controls="cond">내 조건</button>
+  </div>
+
+  <section class="card" id="board" role="tabpanel" aria-labelledby="tabBoard">
+    <div class="sub" id="upd">불러오는 중…</div>
+    <div class="note hide" id="setupNote"></div>
+    <div class="stats" id="stats">
+      <button data-f="open" aria-pressed="true"><b id="sOpen">0</b><span>진행 중</span></button>
+      <button data-f="new" aria-pressed="false"><b id="sNew">0</b><span>최근 새 공고</span></button>
+      <button data-f="soon" aria-pressed="false"><b id="sSoon">0</b><span>7일 안 마감</span></button>
+      <button data-f="closed" aria-pressed="false"><b id="sClosed">0</b><span>마감</span></button>
+    </div>
+    <label class="f" style="margin-top:6px">받을 기업 규모 <span class="sub">(고르면 보드와 메일 모두 이 규모로)</span></label>
+    <div class="pills" id="sizes"></div>
+    <div class="status" id="szMsg" role="status"></div>
+    <div class="filters">
+      <input type="text" id="q" placeholder="회사·제목·지역 검색" aria-label="검색">
+      <select id="fRel" aria-label="관련도"><option value="">관련도 전체</option><option value="상">상만</option><option value="중">중만</option></select>
+      <select id="fSite" aria-label="사이트"><option value="">사이트 전체</option><option>사람인</option><option>잡코리아</option></select>
+      <select id="fSort" aria-label="정렬"><option value="dl">마감 빠른 순</option><option value="new">새로 올라온 순</option><option value="rel">관련도 순</option></select>
+    </div>
+    <ul class="list" id="list"></ul>
+    <div class="more"><button class="btn hide" id="moreBtn">더 보기</button></div>
+  </section>
+
+  <section class="card hide" id="cond" role="tabpanel" aria-labelledby="tabCond">
+    <h2>내 조건</h2>
+    <div class="sub">바꾼 조건은 그날 저녁(6시 반쯤) 검색부터 반영돼요.</div>
+
+    <label class="f" for="pName">이름</label>
+    <input type="text" id="pName" maxlength="40">
+
+    <label class="f" for="pEmail">공고 받을 메일</label>
+    <input type="email" id="pEmail" placeholder="name@example.com" maxlength="120">
+    <label class="sw" style="margin-top:8px"><input type="checkbox" id="pActive"> 매일 저녁 새 공고 메일 받기</label>
+
+    <label class="f">이력서 · 하는 일</label>
+    <div class="drop" id="drop" tabindex="0" role="button">이력서 파일을 끌어 놓거나 눌러서 고르기<br><span class="sub">PDF · 워드(.docx) · 엑셀 · 텍스트. 사진·스캔 PDF는 아래 칸에 직접 적어 주세요.</span></div>
+    <input type="file" id="file" multiple accept=".pdf,.docx,.xlsx,.xls,.txt,.md,.csv" class="hide">
+    <ul class="files" id="files"></ul>
+    <textarea id="pResume" placeholder="예) 물류센터 AMR 설치·시운전 1년, ROS·PLC 다뤄봄. 회계팀 3년, 더존·SAP 사용..." style="margin-top:8px"></textarea>
+
+    <label class="f">검색 키워드</label>
+    <div id="chips"></div>
+    <div class="row">
+      <input type="text" id="addKw" placeholder="키워드 직접 추가 (예: 물류자동화)" style="flex:1;min-width:160px">
+      <button class="btn" id="addKwBtn">추가</button>
+      <button class="btn" id="extract">위 내용에서 뽑기</button>
+    </div>
+    <label class="sw" style="margin-top:8px"><input type="checkbox" id="pClassify"> 오늘 저녁 검색 전에 AI가 이력서를 읽고 키워드를 다시 정리하기</label>
+
+    <label class="f">경력</label>
+    <div class="row">
+      <label><input type="radio" name="car" value="new"> 신입</label>
+      <label><input type="radio" name="car" value="exp" checked> 경력</label>
+      <span id="yearsWrap" class="row" style="gap:6px"><input type="number" id="pYears" min="0" max="50" value="0" style="width:80px"> 년</span>
+    </div>
+
+    <label class="f" for="pEdu">최종 학력</label>
+    <select id="pEdu">
+      <option value="">모름 · 학력으로 거르지 않음</option>
+      <option value="1">고졸</option><option value="2">초대졸(2·3년제)</option><option value="3">대졸(4년제)</option><option value="4">석사</option><option value="5">박사</option>
+    </select>
+
+    <label class="f">희망 지역 <span class="sub">(안 고르면 전국)</span></label>
+    <div class="pills" id="regs"></div>
+    <input type="text" id="pRegDetail" placeholder="세부 지역 (예: 수원, 화성) — 선택" maxlength="200" style="margin-top:8px">
+
+    <div class="row" style="margin-top:18px">
+      <button class="btn pri" id="saveBtn">조건 저장</button>
+      <span class="status" id="saveMsg" role="status" style="margin:0"></span>
+    </div>
+  </section>
+</div>
+<p class="sub" style="margin-top:24px">개인 링크는 비밀번호와 같아요. 링크가 다른 사람에게 갔다면 관리하는 사람에게 새 링크를 받아 주세요.</p>
+</main>
+
+<script>
+(()=>{
+const SB='https://iswmsosxomffbqshccyx.supabase.co', KEY='sb_publishable_kV4CksU6E6qdGNkxjOfLSA_o1dSx8zV';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주','재택','해외'];
+const PICK=['대기업','중견기업','중소기업','벤처·스타트업','상장사','외국계','채용대행'];
+const EDU=['','고졸','초대졸','대졸(4년)','석사','박사'];
+const kst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const TODAY=kst();
+
+async function rpc(fn,args){
+  const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  if(!r.ok)throw new Error('net '+r.status);
+  return r.json();
+}
+
+// 링크 토큰: 주소 #k=… 에서 읽고, 주소창에서는 지워 둔다(화면 공유 때 노출 줄이기). 이 기기에는 기억.
+function getToken(){
+  const m=location.hash.match(/k=([0-9a-f]{32})/i);
+  if(m){const peek=/[&#]v\b/.test(location.hash);if(!peek){try{localStorage.setItem('jb_k',m[1])}catch(e){}}history.replaceState(null,'',location.pathname+location.search);return m[1]}
+  try{return localStorage.getItem('jb_k')}catch(e){return null}
+}
+const TOKEN=getToken();
+const linkFor=t=>`${location.origin}${location.pathname}#k=${t}`;
+
+// ── 기업 규모 (저녁 작업과 같은 규칙) ──
+function sizeInfo(t,title){
+  t=String(t||'');title=String(title||'');
+  if(/채용대행|헤드헌팅/.test(t)){
+    const o=['채용대행'];
+    if(/대기업/.test(title))o.push('대기업');
+    if(/중견/.test(title))o.push('중견기업');
+    if(/코스닥|코스피|상장/.test(title))o.push('상장사');
+    if(/외국계|글로벌|일본계|독일계|미국계/.test(title))o.push('외국계');
+    if(/스타트업/.test(title))o.push('벤처·스타트업');
+    return{sz:o,est:o.length>1?'제목 기준 추정':''};
+  }
+  const o=[];let est='';
+  if(/대기업/.test(t))o.push('대기업');
+  if(/중견기업/.test(t))o.push('중견기업');
+  if(/중소기업/.test(t))o.push('중소기업');
+  if(/벤처|스타트업/.test(t))o.push('벤처·스타트업');
+  if(/외국계|외국 ?투자|외국 ?법인/.test(t))o.push('외국계');
+  const typed=o.length>0;
+  if(/코스닥|코스피|코넥스|유가증권|(^|[^비])상장/.test(t))o.push('상장사');
+  if(!typed){
+    const rv=(t.match(/매출\s*([\d,.]+)\s*억/)||[])[1];const rev=rv?parseFloat(rv.replace(/,/g,'')):null;
+    const em=t.match(/([\d,]+)\s*~\s*([\d,]+)\s*명|([\d,]+)\s*명\s*이상|([\d,]+)\s*명/);
+    const n=x=>x?parseInt(x.replace(/,/g,''),10):null;
+    const eMin=em?n(em[1]||em[3]||em[4]):null,eMax=em?(em[2]?n(em[2]):em[3]?null:n(em[4])):null;
+    if((rev!==null&&rev>=1500)||(eMin!==null&&eMin>=301)){o.push('중견기업');est='규모 추정(매출·사원수 기준)'}
+    else if((rev!==null&&rev<400)||(eMax!==null&&eMax<=300)){o.push('중소기업');est='규모 추정(매출·사원수 기준)'}
+    else o.push('규모 미확인');
+  }
+  return{sz:o,est};
+}
+
+// ── 키워드 뽑기 (AI 없이) ──
+const DICT=['파이썬','자바','엑셀','VBA','SAP','ERP','MES','PLC','HMI','SCADA','오토캐드','솔리드웍스','카티아','포토샵','일러스트','피그마','프리미어','데이터 분석','머신러닝','딥러닝','회계','세무','재무','총무','인사','노무','마케팅','콘텐츠','영업','기술영업','해외영업','무역','구매','물류','품질관리','생산관리','공정관리','설비보전','제어','자동화','전기','전자','기계설계','회로설계','펌웨어','임베디드','로봇','반도체','배터리','바이오','제약','GMP','고객상담','서비스기획','UX','UI','웹디자인','영상편집','번역','통역','클라우드','네트워크','보안','백엔드','프론트엔드','안드로이드','유니티','건축','토목','인테리어','간호','교육','법무','특허','R&D','SCM','재고관리','경영지원','CNC','용접','AMR','AGV','ROS','Python','Java','JavaScript','TypeScript','React','Spring','Excel','Tableau','Docker','Linux','AutoCAD','SolidWorks','Figma','Photoshop','Unity','MATLAB','더존'];
+const STOP=new Set(['and','or','the','to','of','in','for','with','a','an','is','pdf','page']);
+const TAIL=/(을|를|이|가|은|는|도|로|으로|와|과|랑|이랑|에서|에|하고|해서|해봄|했고|했음|가능|능숙|경험|사용|활용|정도|중급|고급|초급|다뤄봄)+$/;
+function extract(text){
+  const out=[];const add=w=>{w=w.trim().replace(/^[-•*·\s]+|[.。,\s]+$/g,'');if(!w||w.length>24||STOP.has(w.toLowerCase()))return;if(!out.some(x=>x.toLowerCase()===w.toLowerCase()))out.push(w)};
+  for(let s of String(text).split(/[,\n\/;|·、]+/)){
+    s=s.trim();if(!s||/^=+.*=+$/.test(s)||/^[\d\s.~\-년월%]+$/.test(s))continue;
+    if(s.split(/\s+/).length<=3&&s.length<=20&&!/\d{4}/.test(s)){add(s.replace(/\d+\s*년\s*$/,'').replace(TAIL,''));continue}
+    (s.match(/[A-Za-z][A-Za-z0-9+#.\-]*/g)||[]).forEach(t=>{t=t.replace(/[.\-]+$/,'');if(t.length>=2&&(/[A-Z0-9+#]/.test(t.slice(1))||/^[A-Z]{2,}$/.test(t))||DICT.some(d=>d.toLowerCase()===t.toLowerCase()))add(t)});
+    DICT.forEach(d=>{if(s.toLowerCase().includes(d.toLowerCase()))add(d)});
+  }
+  return out.slice(0,15);
+}
+
+// ── 파일 읽기 ──
+const LIB={pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',pdfw:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',docx:'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'};
+const loaded={};
+const loadScript=u=>loaded[u]||(loaded[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete loaded[u];no(new Error('읽기 도구를 못 불러왔어요'))};document.head.appendChild(s)}));
+async function readFile(f){
+  const n=f.name.toLowerCase();
+  if(/\.(hwp|hwpx)$/.test(n))throw new Error('한글 파일은 PDF로 저장해서 올려 주세요');
+  if(f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif|heic|bmp)$/.test(n))throw new Error('사진은 못 읽어요. 내용을 칸에 적어 주세요');
+  if(n.endsWith('.pdf')){
+    await loadScript(LIB.pdf);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+    const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let t='';
+    for(let i=1;i<=Math.min(doc.numPages,12);i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();t+=tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n'}
+    if(t.replace(/\s/g,'').length<60)throw new Error('스캔 PDF라 글자를 못 읽었어요. 칸에 적어 주세요');
+    return t;
+  }
+  if(/\.(xlsx|xls)$/.test(n)){await loadScript(LIB.xlsx);const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});return wb.SheetNames.map(s=>XLSX.utils.sheet_to_csv(wb.Sheets[s],{blankrows:false})).join('\n')}
+  if(n.endsWith('.docx')){await loadScript(LIB.docx);return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  if(n.endsWith('.doc'))throw new Error('예전 워드(.doc)는 .docx나 PDF로 저장해 주세요');
+  return f.text();
+}
+
+// ── 상태 ──
+let person=null,posts=[],sent=new Set(),kws=[],regs=[],sizes=[],filter='open',shown=60,dirty=false;
+
+// ── 공고 정리 ──
+function linkOf(p){
+  if(p.url&&/^https:\/\//.test(p.url))return p.url;
+  const m=String(p.id).match(/^jobkorea-(\d+)$/);if(m)return 'https://www.jobkorea.co.kr/Recruit/GI_Read/'+m[1];
+  const co=String(p.company||'').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g,'').trim();
+  return 'https://www.saramin.co.kr/zf_user/search/recruit?searchword='+encodeURIComponent((co+' '+String(p.title||'').slice(0,18)).trim());
+}
+const dday=dl=>dl?Math.round((new Date(dl+'T00:00:00Z')-new Date(TODAY+'T00:00:00Z'))/864e5):null;
+let recentDay='';
+function norm(d){
+  const dl=d.deadline?String(d.deadline).slice(0,10):null,dd=dday(dl);
+  const s=sizeInfo(d.size,d.title);
+  return{...d,dl,dd,sz:s.sz,est:s.est,closed:d.status==='closed'||(dd!==null&&dd<0),first:String(d.first_seen||''),link:linkOf(d),url2:/^https:\/\//.test(d.url2||'')?d.url2:''};
+}
+
+function renderSizes(list){
+  const cnt=n=>list.filter(p=>p.sz.includes(n)).length;
+  $('#sizes').innerHTML=`<button type="button" data-s="" aria-pressed="${!sizes.length}">전체 <small>${list.length}</small></button>`+
+    PICK.map(n=>`<button type="button" data-s="${n}" aria-pressed="${sizes.includes(n)}">${n} <small>${cnt(n)}</small></button>`).join('')+
+    `<button type="button" class="lock" aria-disabled="true" title="규모를 확인 못 한 공고는 놓치지 않게 항상 보여 줘요">규모 미확인 · 항상 포함 <small>${cnt('규모 미확인')}</small></button>`;
+}
+function renderBoard(){
+  const open=posts.filter(p=>!p.closed);
+  recentDay=(person&&person.last_run&&person.last_run.date)||posts.reduce((a,p)=>p.first>a?p.first:a,'');
+  $('#sOpen').textContent=open.length;
+  $('#sNew').textContent=open.filter(p=>p.first===recentDay).length;
+  $('#sSoon').textContent=open.filter(p=>p.dd!==null&&p.dd<=7).length;
+  $('#sClosed').textContent=posts.length-open.length;
+  document.querySelectorAll('#stats button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filter)));
+  let list=posts.filter(p=>filter==='closed'?p.closed:!p.closed);
+  if(filter==='new')list=list.filter(p=>p.first===recentDay);
+  if(filter==='soon')list=list.filter(p=>p.dd!==null&&p.dd<=7);
+  const q=$('#q').value.trim().toLowerCase(),rel=$('#fRel').value,site=$('#fSite').value,sort=$('#fSort').value;
+  if(rel)list=list.filter(p=>p.relevance===rel);
+  if(site)list=list.filter(p=>p.site===site);
+  if(q)list=list.filter(p=>[p.title,p.company,p.location,p.size,p.reason].join(' ').toLowerCase().includes(q));
+  renderSizes(list);
+  const before=list.length;
+  if(sizes.length)list=list.filter(p=>p.sz.includes('규모 미확인')||p.sz.some(x=>sizes.includes(x)));
+  $('#szMsg').textContent=sizes.length?`${before}건 중 ${list.length}건(규모 미확인 포함)을 보여줘요. 메일도 이 규모로 와요.`:'';
+  const k=p=>p.dd===null?9999:p.dd;
+  list.sort(sort==='new'?(a,b)=>b.first.localeCompare(a.first)||k(a)-k(b):sort==='rel'?(a,b)=>(a.relevance==='상'?0:1)-(b.relevance==='상'?0:1)||k(a)-k(b):(a,b)=>k(a)-k(b));
+  const ul=$('#list');
+  if(!posts.length){ul.innerHTML='<li class="empty">아직 모은 공고가 없어요. 조건을 저장해 두면 오늘 저녁부터 여기에 채워져요.</li>';$('#moreBtn').classList.add('hide');return}
+  if(!list.length){ul.innerHTML='<li class="empty">조건에 맞는 공고가 없어요.</li>';$('#moreBtn').classList.add('hide');return}
+  ul.innerHTML=list.slice(0,shown).map(p=>{
+    const isNew=!p.closed&&p.first===recentDay;
+    const ddTxt=p.closed?'마감':p.dd===null?esc(p.deadline_text||'채용시'):p.dd===0?'오늘 마감':'D-'+p.dd;
+    const estTxt=p.est?` <span class="est">· ${esc(p.est)}: ${esc(p.sz.filter(x=>x!=='채용대행'&&x!=='상장사').join('·'))}</span>`:'';
+    return `<li class="${p.closed?'closed':''}"><div>
+      ${isNew?'<span class="tag t-new">NEW</span>':''}${p.closed?'<span class="tag t-x">마감</span>':''}${p.relevance==='상'?'<span class="tag t-hi">관련도 상</span>':p.relevance==='중'?'<span class="tag t-mid">관련도 중</span>':''}${sent.has(p.id)?'<span class="tag t-sent">메일 보냄</span>':''}
+      <a class="t" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
+      <div class="m">${esc(p.company)}${p.size?' · '+esc(p.size):''}${estTxt}</div>
+      <div class="m">${[p.location,[p.career,p.edu].filter(Boolean).join(' / '),p.emp_type].filter(Boolean).map(esc).join(' · ')}</div>
+      ${p.reason?`<div class="why">${esc(p.reason)}</div>`:''}</div>
+      <div class="dd${!p.closed&&p.dd!==null&&p.dd<=3?' urgent':''}">${ddTxt}<small>${p.dl?esc(p.dl.slice(5).replace('-','/'))+' · ':''}${esc(p.site)}${p.url2?` · <a href="${esc(p.url2)}" target="_blank" rel="noopener noreferrer">다른 사이트</a>`:''}</small></div></li>`}).join('');
+  const more=list.length-shown;
+  $('#moreBtn').classList.toggle('hide',more<=0);$('#moreBtn').textContent=`${Math.min(more,60)}건 더 보기 (남은 ${more}건)`;
+}
+$('#stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;shown=60;renderBoard()});
+['#q','#fRel','#fSite','#fSort'].forEach(s=>$(s).addEventListener('input',()=>{shown=60;renderBoard()}));
+$('#moreBtn').addEventListener('click',()=>{shown+=60;renderBoard()});
+
+let szTimer=null;
+$('#sizes').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.classList.contains('lock'))return;
+  const n=b.dataset.s;sizes=!n?[]:sizes.includes(n)?sizes.filter(x=>x!==n):[...sizes,n];
+  sizes=PICK.filter(x=>sizes.includes(x));renderBoard();
+  const again=[...$('#sizes').querySelectorAll('button')].find(x=>x.dataset.s===n);if(again)again.focus();
+  $('#szMsg').textContent+=' 저장 중…';clearTimeout(szTimer);
+  szTimer=setTimeout(async()=>{try{const r=await rpc('jb_save',{p_token:TOKEN,p:{sizes}});if(r.error)throw 0;person.sizes=sizes;renderBoard();$('#szMsg').textContent+=' 저장됨'}catch(e){$('#szMsg').textContent='규모 조건을 저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}},600);
+});
+
+// ── 조건 폼 ──
+function renderChips(){$('#chips').innerHTML=kws.length?kws.map((k,i)=>`<span class="chip"><span>${esc(k)}</span><button data-x="${i}" aria-label="${esc(k)} 빼기">×</button></span>`).join(''):'<div class="sub" style="margin-bottom:6px">아직 키워드가 없어요. 이력서를 올리거나 내용을 적고 "위 내용에서 뽑기"를 눌러 주세요.</div>'}
+function renderRegs(){$('#regs').innerHTML=REG.map(n=>`<button type="button" data-r="${n}" aria-pressed="${regs.includes(n)}">${n}</button>`).join('')}
+const touch=()=>{dirty=true;$('#saveMsg').textContent='저장하지 않은 변경이 있어요';$('#saveMsg').className='status'};
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;kws.splice(+b.dataset.x,1);renderChips();touch()});
+const addKw=()=>{const v=$('#addKw').value.trim().slice(0,40);if(!v)return;if(!kws.some(k=>k.toLowerCase()===v.toLowerCase()))kws.push(v);kws=kws.slice(0,15);$('#addKw').value='';renderChips();touch()};
+$('#addKwBtn').addEventListener('click',addKw);
+$('#addKw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addKw()}});
+$('#extract').addEventListener('click',()=>{const r=extract($('#pResume').value);if(!r.length){$('#saveMsg').textContent='뽑을 키워드가 없어요. 내용을 조금 더 적어 주세요.';return}r.forEach(w=>{if(!kws.some(k=>k.toLowerCase()===w.toLowerCase()))kws.push(w)});kws=kws.slice(0,15);renderChips();touch()});
+$('#regs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.r;regs=regs.includes(n)?regs.filter(x=>x!==n):[...regs,n];renderRegs();touch()});
+document.querySelectorAll('input[name=car]').forEach(r=>r.addEventListener('change',()=>{$('#yearsWrap').classList.toggle('hide',r.value==='new'&&r.checked);touch()}));
+['#pName','#pEmail','#pActive','#pYears','#pEdu','#pRegDetail','#pResume','#pClassify'].forEach(s=>$(s).addEventListener('input',touch));
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+async function handleFiles(list){
+  const fs=[...list].slice(0,5);if(!fs.length)return;const ul=$('#files');
+  ul.innerHTML=fs.map((f,i)=>`<li id="f${i}"><span>${esc(f.name)}</span><span>읽는 중…</span></li>`).join('');
+  const texts=[];
+  for(let i=0;i<fs.length;i++){const st=$(`#f${i} span:last-child`);try{const t=(await readFile(fs[i])).replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();if(t){texts.push(t);st.textContent='읽음'}else st.textContent='내용이 비어 있어요'}catch(e){st.textContent=e.message}}
+  if(texts.length){const cur=$('#pResume').value.trim();$('#pResume').value=((cur?cur+'\n\n':'')+texts.join('\n\n')).slice(0,20000);
+    extract($('#pResume').value).forEach(w=>{if(!kws.some(k=>k.toLowerCase()===w.toLowerCase()))kws.push(w)});kws=kws.slice(0,15);renderChips();
+    $('#pClassify').checked=true;touch();$('#saveMsg').textContent='이력서를 읽고 키워드를 뽑았어요. 확인한 뒤 "조건 저장"을 눌러 주세요.'}
+}
+$('#drop').addEventListener('click',()=>$('#file').click());
+$('#drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
+$('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
+['dragenter','dragover'].forEach(t=>$('#drop').addEventListener(t,e=>{e.preventDefault();$('#drop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>$('#drop').addEventListener(t,e=>{e.preventDefault();$('#drop').classList.remove('over')}));
+$('#drop').addEventListener('drop',e=>{if(e.dataTransfer)handleFiles(e.dataTransfer.files)});
+
+function fillForm(p){
+  $('#pName').value=p.name||'';$('#pEmail').value=p.email||'';$('#pActive').checked=!!p.active||!p.email;
+  $('#pResume').value=p.resume||'';$('#pClassify').checked=!!p.needs_classify;
+  kws=[...(p.keywords||[])];regs=[...(p.regions||[])];
+  document.querySelector(`input[name=car][value=${p.career==='new'?'new':'exp'}]`).checked=true;
+  $('#yearsWrap').classList.toggle('hide',p.career==='new');
+  $('#pYears').value=p.years||0;$('#pEdu').value=p.edu?String(p.edu):'';$('#pRegDetail').value=p.region_detail||'';
+  renderChips();renderRegs();dirty=false;
+}
+$('#saveBtn').addEventListener('click',async()=>{
+  const email=$('#pEmail').value.trim(),active=$('#pActive').checked;
+  const m=$('#saveMsg');
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.textContent='메일 주소를 다시 확인해 주세요.';m.className='status err';return}
+  if(active&&!email){m.textContent='메일을 받으려면 메일 주소를 적어 주세요.';m.className='status err';return}
+  if(active&&!kws.length&&!$('#pResume').value.trim()){m.textContent='키워드나 이력서 내용이 있어야 공고를 찾을 수 있어요.';m.className='status err';return}
+  const car=document.querySelector('input[name=car]:checked').value;
+  const p={name:$('#pName').value.trim(),email,active,resume:$('#pResume').value.trim(),keywords:kws,career:car,years:car==='new'?0:Math.max(0,Math.min(50,+$('#pYears').value||0)),edu:$('#pEdu').value||null,regions:regs,region_detail:$('#pRegDetail').value.trim(),needs_classify:$('#pClassify').checked||(!kws.length&&!!$('#pResume').value.trim())};
+  $('#saveBtn').disabled=true;m.textContent='저장 중…';m.className='status';
+  try{const r=await rpc('jb_save',{p_token:TOKEN,p});if(r.error)throw new Error(r.error);
+    Object.assign(person,p);dirty=false;m.textContent='저장했어요. 오늘 저녁 검색부터 반영돼요.';m.className='status ok';greet()}
+  catch(e){m.textContent=e.message==='bad_email'?'메일 주소를 다시 확인해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';m.className='status err'}
+  $('#saveBtn').disabled=false;
+});
+
+function setTab(t){const b=t==='board';$('#tabBoard').setAttribute('aria-selected',b);$('#tabCond').setAttribute('aria-selected',!b);$('#board').classList.toggle('hide',!b);$('#cond').classList.toggle('hide',b)}
+$('#tabBoard').addEventListener('click',()=>setTab('board'));
+$('#tabCond').addEventListener('click',()=>setTab('cond'));
+
+function greet(){
+  $('#hello').textContent=(person.name?person.name+'님, ':'')+'사람인·잡코리아의 진행 중 공고를 매일 저녁 모아 드려요.';
+  const n=$('#setupNote');const miss=[];
+  if(!person.keywords.length&&!person.resume)miss.push('이력서나 키워드');
+  if(!person.email)miss.push('메일 주소');
+  if(miss.length){n.classList.remove('hide');n.innerHTML=`시작하려면 <b>내 조건</b>에서 ${miss.join('와 ')}를 넣고 저장해 주세요.`}else if(!person.active){n.classList.remove('hide');n.textContent='메일 받기가 꺼져 있어요. 매일 검색도 쉬어요. 내 조건에서 켤 수 있어요.'}else n.classList.add('hide');
+}
+function showUpd(){
+  const r=person.last_run;
+  if(!r){$('#upd').textContent='매일 저녁 6시 반쯤 새로 모아요. 아직 한 번도 검색하지 않았어요.';return}
+  const at=r.at?new Date(r.at):null;
+  $('#upd').textContent=`마지막 업데이트 ${at&&!isNaN(at)?at.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):r.date} · 사람인 ${+r.saramin||0}건 · 잡코리아 ${+r.jobkorea||0}건 확인`+(r.note&&!/옮김/.test(r.note)?` · ${String(r.note).slice(0,90)}`:'');
+}
+
+// ── 관리자 ──
+async function loadAdmin(d){
+  $('#admin').classList.remove('hide');$('#hello').textContent='관리자 화면이에요. 이 링크는 혼자만 쓰세요.';
+  const rows=d.people||[];
+  $('#admRows').innerHTML=rows.length?rows.map(p=>`<tr><td><b>${esc(p.name||'(이름 없음)')}</b><div class="sub">${esc(p.email||'메일 없음')}</div>
+    <div class="linkbox"><input type="text" readonly value="${esc(linkFor(p.token))}" aria-label="${esc(p.name)} 개인 링크"><button class="btn sm" data-copy="${esc(linkFor(p.token))}">복사</button><a class="btn sm" href="${esc(linkFor(p.token)+'&v')}" target="_blank" rel="noopener">열기</a></div></td>
+    <td>${!p.email?'조건 입력 전':p.active?'메일 받는 중':'쉬는 중'}<div class="sub">${p.last_run&&p.last_run.date?'최근 '+esc(p.last_run.date):'검색 전'}</div></td>
+    <td>${+p.open||0}건<div class="sub">보낸 ${+p.sent||0}</div></td>
+    <td><div class="row" style="gap:4px"><button class="btn sm" data-act="${p.active?'pause':'resume'}" data-id="${esc(p.id)}">${p.active?'쉬기':'다시 받기'}</button>
+    <button class="btn sm" data-act="newlink" data-id="${esc(p.id)}" data-name="${esc(p.name)}">새 링크</button>
+    <button class="btn sm" data-act="delete" data-id="${esc(p.id)}" data-name="${esc(p.name)}">삭제</button></div></td></tr>`).join(''):'<tr><td colspan="4" class="empty">아직 아무도 없어요. 아래에서 추가해 주세요.</td></tr>';
+}
+async function reloadAdmin(){const d=await rpc('jb_me',{p_token:TOKEN});loadAdmin(d)}
+$('#admRows').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='복사됨'}catch(x){c.previousElementSibling.select()}setTimeout(()=>c.textContent='복사',1500);return}
+  const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,nm=b.dataset.name||'이 사람';
+  if(a==='delete'&&!confirm(`${nm}을(를) 지울까요? 조건·공고·보낸 기록이 모두 지워지고 되돌릴 수 없어요.`))return;
+  if(a==='newlink'&&!confirm(`${nm}의 링크를 새로 만들까요? 지금 링크는 더 이상 열리지 않아요.`))return;
+  b.disabled=true;
+  try{const r=await rpc('jb_admin_set',{p_admin:TOKEN,p_id:b.dataset.id,p_action:a});if(r.error)throw 0;$('#admMsg').textContent=a==='newlink'?'새 링크를 만들었어요. 복사해서 보내 주세요.':'바꿨어요.';await reloadAdmin()}
+  catch(x){$('#admMsg').textContent='처리하지 못했어요. 다시 시도해 주세요.';b.disabled=false}
+});
+$('#addPerson').addEventListener('click',async()=>{
+  const nm=$('#newName').value.trim();if(!nm){$('#admMsg').textContent='이름을 적어 주세요.';return}
+  $('#addPerson').disabled=true;
+  try{const r=await rpc('jb_admin_add',{p_admin:TOKEN,p_name:nm});if(r.error)throw 0;$('#newName').value='';$('#admMsg').textContent=`${nm}님을 추가했어요. 개인 링크를 복사해서 보내 주세요. 친구가 링크를 열고 조건을 저장하면 그날 저녁부터 메일이 가요.`;await reloadAdmin()}
+  catch(x){$('#admMsg').textContent='추가하지 못했어요. 다시 시도해 주세요.'}
+  $('#addPerson').disabled=false;
+});
+
+// ── 시작 ──
+(async()=>{
+  if(!TOKEN){$('#noLink').classList.remove('hide');return}
+  let d;
+  try{d=await rpc('jb_me',{p_token:TOKEN})}catch(e){$('#hello').textContent='불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return}
+  if(d.error){try{localStorage.removeItem('jb_k')}catch(e){}$('#noLink').classList.remove('hide');$('#noLink').querySelector('p').textContent='이 링크는 더 이상 쓸 수 없어요. 관리하는 사람에게 새 링크를 받아 주세요.';return}
+  if(d.admin){loadAdmin(d);return}
+  person=d.person;person.keywords=person.keywords||[];sizes=PICK.filter(x=>(person.sizes||[]).includes(x));
+  posts=(d.posts||[]).map(norm);sent=new Set(d.sent||[]);
+  $('#me').classList.remove('hide');greet();showUpd();fillForm(person);renderBoard();
+  if(!person.keywords.length&&!person.resume)setTab('cond');
+})();
+})();
+</script>
+</body>
+</html>
