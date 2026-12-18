@@ -70,6 +70,8 @@ table.adm td,table.adm th{border-top:1px solid var(--line);padding:8px 4px;text-
 .sw{display:flex;align-items:center;gap:8px;font-weight:600}
 .hide{display:none!important}
 .more{text-align:center;margin-top:10px}
+ul.list li.grp{display:block;border-top:2px solid var(--acc);padding:14px 2px 4px;font-weight:800;color:var(--acc);font-size:14px}
+ul.list li.grp small{color:var(--sub);font-weight:400;margin-left:6px}
 </style>
 </head>
 <body>
@@ -118,7 +120,10 @@ table.adm td,table.adm th{border-top:1px solid var(--line);padding:8px 4px;text-
       <input type="text" id="q" placeholder="회사·제목·지역 검색" aria-label="검색">
       <select id="fRel" aria-label="관련도"><option value="">관련도 전체</option><option value="상">상만</option><option value="중">중만</option></select>
       <select id="fSite" aria-label="사이트"><option value="">사이트 전체</option><option>사람인</option><option>잡코리아</option></select>
-      <select id="fSort" aria-label="정렬"><option value="dl">마감 빠른 순</option><option value="new">새로 올라온 순</option><option value="rel">관련도 순</option></select>
+      <select id="fSort" aria-label="정렬">
+        <option value="dl">마감 빠른 순</option><option value="dlLate">마감 늦은 순</option><option value="new">최신순(새로 올라온)</option>
+        <option value="size">기업 규모 큰 순</option><option value="sizeS">기업 규모 작은 순</option>
+        <option value="rel">관련도 순</option><option value="region">지역별</option><option value="site">사이트별</option><option value="co">회사 이름순</option></select>
     </div>
     <ul class="list" id="list"></ul>
     <div class="more"><button class="btn hide" id="moreBtn">더 보기</button></div>
@@ -294,6 +299,28 @@ function renderSizes(list){
     PICK.map(n=>`<button type="button" data-s="${n}" aria-pressed="${sizes.includes(n)}">${n} <small>${cnt(n)}</small></button>`).join('')+
     `<button type="button" class="lock" aria-disabled="true" title="규모를 확인 못 한 공고는 놓치지 않게 항상 보여 줘요">규모 미확인 · 항상 포함 <small>${cnt('규모 미확인')}</small></button>`;
 }
+// ── 정렬·분류 ──
+const SIZE_ORDER=['대기업','중견기업','외국계','상장사','중소기업','벤처·스타트업','채용대행','규모 미확인'];
+function sizeRank(p){if(p.sz.includes('채용대행'))return 6;const r=Math.min(...p.sz.map(x=>{const i=SIZE_ORDER.indexOf(x);return i<0?99:i}));return r}
+function sizeLabel(p){return SIZE_ORDER[sizeRank(p)]||'규모 미확인'}
+function empNum(p){const m=String(p.size||'').match(/([\d,]+)\s*(?:~\s*([\d,]+))?\s*명/);if(!m)return -1;return parseInt((m[2]||m[1]).replace(/,/g,''),10)}
+function regionOf(p){const m=String(p.location||'').match(/^(서울|경기|인천|부산|대구|광주|대전|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)/);return m?m[1]:/재택/.test(p.location)?'재택':'기타'}
+const ko=(a,b)=>String(a).localeCompare(String(b),'ko');
+const coName=p=>String(p.company||'').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g,'').trim();
+function sortSpec(s){
+  const K=p=>p.dd===null?9999:p.dd;
+  switch(s){
+    case 'dlLate':return{key:p=>-(p.dd===null?-1:p.dd),tie:()=>0};
+    case 'new':return{key:p=>'',tie:(a,b)=>b.first.localeCompare(a.first),group:p=>p.first?`${+p.first.slice(5,7)}월 ${+p.first.slice(8)}일에 올라온 공고`:'날짜 모름'};
+    case 'size':return{key:p=>sizeRank(p),tie:(a,b)=>empNum(b)-empNum(a),group:sizeLabel};
+    case 'sizeS':return{key:p=>{const r=sizeRank(p);return r>=6?100+r:-r},tie:(a,b)=>empNum(a)-empNum(b),group:sizeLabel};
+    case 'rel':return{key:p=>p.relevance==='상'?0:1,tie:()=>0,group:p=>p.relevance==='상'?'관련도 상 — 하는 일이 같아요':'관련도 중 — 같은 분야이거나 비슷한 일'};
+    case 'region':return{key:p=>{const r=regionOf(p);return (REG.indexOf(r)<0?99:REG.indexOf(r))},tie:(a,b)=>ko(a.location,b.location),group:regionOf};
+    case 'site':return{key:p=>p.site,tie:()=>0,group:p=>p.site};
+    case 'co':return{key:p=>'',tie:(a,b)=>ko(coName(a),coName(b))};
+    default:return{key:p=>K(p),tie:()=>0};
+  }
+}
 function renderBoard(){
   const open=posts.filter(p=>!p.closed);
   recentDay=(person&&person.last_run&&person.last_run.date)||posts.reduce((a,p)=>p.first>a?p.first:a,'');
@@ -314,15 +341,19 @@ function renderBoard(){
   if(sizes.length)list=list.filter(p=>p.sz.includes('규모 미확인')||p.sz.some(x=>sizes.includes(x)));
   $('#szMsg').textContent=sizes.length?`${before}건 중 ${list.length}건(규모 미확인 포함)을 보여줘요. 메일도 이 규모로 와요.`:'';
   const k=p=>p.dd===null?9999:p.dd;
-  list.sort(sort==='new'?(a,b)=>b.first.localeCompare(a.first)||k(a)-k(b):sort==='rel'?(a,b)=>(a.relevance==='상'?0:1)-(b.relevance==='상'?0:1)||k(a)-k(b):(a,b)=>k(a)-k(b));
+  const S=sortSpec(sort);
+  list.sort((a,b)=>{const ga=S.key(a),gb=S.key(b);return (ga<gb?-1:ga>gb?1:0)||S.tie(a,b)||k(a)-k(b)});
+  try{localStorage.setItem('jb_sort',sort)}catch(e){}
   const ul=$('#list');
   if(!posts.length){ul.innerHTML='<li class="empty">아직 모은 공고가 없어요. 조건을 저장해 두면 오늘 저녁부터 여기에 채워져요.</li>';$('#moreBtn').classList.add('hide');return}
   if(!list.length){ul.innerHTML='<li class="empty">조건에 맞는 공고가 없어요.</li>';$('#moreBtn').classList.add('hide');return}
+  let lastG=null;const gcount={};if(S.group)list.forEach(p=>{const g=S.group(p);gcount[g]=(gcount[g]||0)+1});
   ul.innerHTML=list.slice(0,shown).map(p=>{
+    let head='';if(S.group){const g=S.group(p);if(g!==lastG){lastG=g;head=`<li class="grp">${esc(g)}<small>${gcount[g]}건</small></li>`}}
     const isNew=!p.closed&&p.first===recentDay;
     const ddTxt=p.closed?'마감':p.dd===null?esc(p.deadline_text||'채용시'):p.dd===0?'오늘 마감':'D-'+p.dd;
     const estTxt=p.est?` <span class="est">· ${esc(p.est)}: ${esc(p.sz.filter(x=>x!=='채용대행'&&x!=='상장사').join('·'))}</span>`:'';
-    return `<li class="${p.closed?'closed':''}"><div>
+    return head+`<li class="${p.closed?'closed':''}"><div>
       ${isNew?'<span class="tag t-new">NEW</span>':''}${p.closed?'<span class="tag t-x">마감</span>':''}${p.relevance==='상'?'<span class="tag t-hi">관련도 상</span>':p.relevance==='중'?'<span class="tag t-mid">관련도 중</span>':''}${sent.has(p.id)?'<span class="tag t-sent">메일 보냄</span>':''}
       <a class="t" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
       <div class="m">${esc(p.company)}${p.size?' · '+esc(p.size):''}${estTxt}</div>
@@ -458,6 +489,7 @@ $('#addPerson').addEventListener('click',async()=>{
   if(d.admin){loadAdmin(d);return}
   person=d.person;person.keywords=person.keywords||[];sizes=PICK.filter(x=>(person.sizes||[]).includes(x));
   posts=(d.posts||[]).map(norm);sent=new Set(d.sent||[]);
+  try{const sv=localStorage.getItem('jb_sort');if(sv&&$('#fSort').querySelector(`option[value="${sv}"]`))$('#fSort').value=sv}catch(e){}
   $('#me').classList.remove('hide');greet();showUpd();fillForm(person);renderBoard();
   if(!person.keywords.length&&!person.resume)setTab('cond');
 })();
