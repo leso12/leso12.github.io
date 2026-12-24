@@ -41,13 +41,18 @@ textarea{min-height:120px;resize:vertical}
 .files li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
 .status{font-size:13px;color:var(--sub);min-height:20px;margin-top:8px}
 .status.ok{color:var(--acc)} .status.err{color:var(--hi)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.acts{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.acts button{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--sub)}
+.acts button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2);color:var(--acc);font-weight:700}
+.t-star{background:#fff3c4;color:#8a6100}.t-app{background:#dff0e6;color:#1f6b45}
+.hidlink{background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;font-size:13px;padding:6px 0}
 .stats button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center}
 .stats button b{display:block;font-size:22px}
 .stats button span{font-size:12px;color:var(--sub)}
 .stats button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px;margin:8px 0}
-@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.stats b{font-size:18px}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.stats b{font-size:18px}}
 ul.list{list-style:none;padding:0;margin:10px 0 0}
 ul.list li{display:flex;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:12px 2px}
 ul.list li.closed{opacity:.55}
@@ -111,6 +116,7 @@ ul.list li.grp small{color:var(--sub);font-weight:400;margin-left:6px}
       <button data-f="open" aria-pressed="true"><b id="sOpen">0</b><span>진행 중</span></button>
       <button data-f="new" aria-pressed="false"><b id="sNew">0</b><span>최근 새 공고</span></button>
       <button data-f="soon" aria-pressed="false"><b id="sSoon">0</b><span>7일 안 마감</span></button>
+      <button data-f="star" aria-pressed="false"><b id="sStar">0</b><span>관심·지원함</span></button>
       <button data-f="closed" aria-pressed="false"><b id="sClosed">0</b><span>마감</span></button>
     </div>
     <label class="f" style="margin-top:6px">받을 기업 규모 <span class="sub">(고르면 보드와 메일 모두 이 규모로)</span></label>
@@ -126,6 +132,7 @@ ul.list li.grp small{color:var(--sub);font-weight:400;margin-left:6px}
         <option value="rel">관련도 순</option><option value="region">지역별</option><option value="site">사이트별</option><option value="co">회사 이름순</option></select>
     </div>
     <ul class="list" id="list"></ul>
+    <button class="hidlink hide" id="hidBtn"></button>
     <div class="more"><button class="btn hide" id="moreBtn">더 보기</button></div>
   </section>
 
@@ -322,14 +329,18 @@ function sortSpec(s){
   }
 }
 function renderBoard(){
-  const open=posts.filter(p=>!p.closed);
+  const vis=filter==='hidden'?posts.filter(p=>p.mark==='hide'):posts.filter(p=>p.mark!=='hide');
+  const open=vis.filter(p=>!p.closed);
+  const nHid=posts.filter(p=>p.mark==='hide').length;
   recentDay=(person&&person.last_run&&person.last_run.date)||posts.reduce((a,p)=>p.first>a?p.first:a,'');
   $('#sOpen').textContent=open.length;
   $('#sNew').textContent=open.filter(p=>p.first===recentDay).length;
   $('#sSoon').textContent=open.filter(p=>p.dd!==null&&p.dd<=7).length;
-  $('#sClosed').textContent=posts.length-open.length;
+  $('#sClosed').textContent=vis.length-open.length;
+  $('#sStar').textContent=vis.filter(p=>p.mark==='star'||p.mark==='applied').length;
+  const hb=$('#hidBtn');hb.classList.toggle('hide',!nHid);hb.textContent=filter==='hidden'?'← 숨기지 않은 공고로 돌아가기':`숨긴 공고 ${nHid}건 보기`;
   document.querySelectorAll('#stats button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filter)));
-  let list=posts.filter(p=>filter==='closed'?p.closed:!p.closed);
+  let list=filter==='closed'?vis.filter(p=>p.closed):filter==='star'?vis.filter(p=>p.mark==='star'||p.mark==='applied'):filter==='hidden'?vis:vis.filter(p=>!p.closed);
   if(filter==='new')list=list.filter(p=>p.first===recentDay);
   if(filter==='soon')list=list.filter(p=>p.dd!==null&&p.dd<=7);
   const q=$('#q').value.trim().toLowerCase(),rel=$('#fRel').value,site=$('#fSite').value,sort=$('#fSort').value;
@@ -354,11 +365,12 @@ function renderBoard(){
     const ddTxt=p.closed?'마감':p.dd===null?esc(p.deadline_text||'채용시'):p.dd===0?'오늘 마감':'D-'+p.dd;
     const estTxt=p.est?` <span class="est">· ${esc(p.est)}: ${esc(p.sz.filter(x=>x!=='채용대행'&&x!=='상장사').join('·'))}</span>`:'';
     return head+`<li class="${p.closed?'closed':''}"><div>
-      ${isNew?'<span class="tag t-new">NEW</span>':''}${p.closed?'<span class="tag t-x">마감</span>':''}${p.relevance==='상'?'<span class="tag t-hi">관련도 상</span>':p.relevance==='중'?'<span class="tag t-mid">관련도 중</span>':''}${sent.has(p.id)?'<span class="tag t-sent">메일 보냄</span>':''}
+      ${isNew?'<span class="tag t-new">NEW</span>':''}${p.closed?'<span class="tag t-x">마감</span>':''}${p.relevance==='상'?'<span class="tag t-hi">관련도 상</span>':p.relevance==='중'?'<span class="tag t-mid">관련도 중</span>':''}${p.mark==='star'?'<span class="tag t-star">★ 관심</span>':''}${p.mark==='applied'?'<span class="tag t-app">지원함</span>':''}${sent.has(p.id)?'<span class="tag t-sent">메일 보냄</span>':''}
       <a class="t" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
       <div class="m">${esc(p.company)}${p.size?' · '+esc(p.size):''}${estTxt}</div>
       <div class="m">${[p.location,[p.career,p.edu].filter(Boolean).join(' / '),p.emp_type].filter(Boolean).map(esc).join(' · ')}</div>
-      ${p.reason?`<div class="why">${esc(p.reason)}</div>`:''}</div>
+      ${p.reason?`<div class="why">${esc(p.reason)}</div>`:''}
+      <div class="acts" data-id="${esc(p.id)}"><button data-m="star" aria-pressed="${p.mark==='star'}">★ 관심</button><button data-m="applied" aria-pressed="${p.mark==='applied'}">지원함</button><button data-m="hide" aria-pressed="${p.mark==='hide'}">${p.mark==='hide'?'숨김 풀기':'관심 없음·숨기기'}</button></div></div>
       <div class="dd${!p.closed&&p.dd!==null&&p.dd<=3?' urgent':''}">${ddTxt}<small>${p.dl?esc(p.dl.slice(5).replace('-','/'))+' · ':''}${esc(p.site)}${p.url2?` · <a href="${esc(p.url2)}" target="_blank" rel="noopener noreferrer">다른 사이트</a>`:''}</small></div></li>`}).join('');
   const more=list.length-shown;
   $('#moreBtn').classList.toggle('hide',more<=0);$('#moreBtn').textContent=`${Math.min(more,60)}건 더 보기 (남은 ${more}건)`;
@@ -366,6 +378,16 @@ function renderBoard(){
 $('#stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;shown=60;renderBoard()});
 ['#q','#fRel','#fSite','#fSort'].forEach(s=>$(s).addEventListener('input',()=>{shown=60;renderBoard()}));
 $('#moreBtn').addEventListener('click',()=>{shown+=60;renderBoard()});
+$('#hidBtn').addEventListener('click',()=>{filter=filter==='hidden'?'open':'hidden';shown=60;renderBoard()});
+$('#list').addEventListener('click',async e=>{
+  const b=e.target.closest('.acts button');if(!b)return;
+  const id=b.parentElement.dataset.id,p=posts.find(x=>x.id===id);if(!p)return;
+  const prev=p.mark||null,next=prev===b.dataset.m?null:b.dataset.m;
+  p.mark=next;renderBoard();
+  try{const r=await rpc('jb_mark',{p_token:TOKEN,p_post:id,p_mark:next});if(r.error)throw 0;
+    if(next==='hide')$('#szMsg').textContent='숨겼어요. 비슷한 공고는 다음 검색부터 덜 보내도록 참고할게요.'}
+  catch(x){p.mark=prev;renderBoard();$('#szMsg').textContent='표시를 저장하지 못했어요. 다시 눌러 주세요.'}
+});
 
 let szTimer=null;
 $('#sizes').addEventListener('click',e=>{
@@ -446,7 +468,7 @@ function showUpd(){
   const r=person.last_run;
   if(!r){$('#upd').textContent='매일 저녁 6시 반쯤 새로 모아요. 아직 한 번도 검색하지 않았어요.';return}
   const at=r.at?new Date(r.at):null;
-  $('#upd').textContent=`마지막 업데이트 ${at&&!isNaN(at)?at.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):r.date} · 사람인 ${+r.saramin||0}건 · 잡코리아 ${+r.jobkorea||0}건 확인`+(r.note&&!/옮김/.test(r.note)?` · ${String(r.note).slice(0,90)}`:'');
+  $('#upd').textContent=`마지막 업데이트 ${at&&!isNaN(at)?at.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):r.date} · 사람인 ${+r.saramin||0}건 · 잡코리아 ${+r.jobkorea||0}건 확인`;
 }
 
 // ── 관리자 ──
