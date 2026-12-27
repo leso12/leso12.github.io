@@ -611,8 +611,8 @@ $('#tabCond').addEventListener('click',()=>setTab('cond'));
 
 function greet(){
   const r=person.last_run,at=r&&r.at?new Date(r.at):null;
-  const last=!r?'아직 검색 전':'최근 검색 '+(at&&!isNaN(at)?at.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(5,16).replace(/^0?(\d+)-0?(\d+)/,'$1/$2'):r.date);
-  $('#hello').textContent=(person.name?person.name+'님 · ':'')+(person.active&&person.email?whenTxt()+' 메일':'메일 꺼짐')+' · '+last;
+  const last=!r?'아직 검색 전':(at&&!isNaN(at)?at.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(5,16).replace(/^0?(\d+)-0?(\d+)/,'$1/$2'):r.date)+' 검색';
+  $('#hello').textContent=(person.name?person.name+'님 · ':'')+(person.active&&person.email?whenTxt():'메일 꺼짐')+' · '+last;
   const n=$('#setupNote');const miss=[];
   if(!person.keywords.length&&!person.resume&&!person.notes)miss.push('이력서나 경력 내용');
   if(!person.email)miss.push('메일 주소');
