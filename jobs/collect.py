@@ -17,7 +17,7 @@ cfg.json 예
 인크루트는 robots.txt에서 Claude 수집을 거부하므로 수집하지 않는다. 고용24가 인크루트 등의 공고를 함께 보여 준다.
 출력은 UTF-8 JSON. 실패한 곳은 "errors"에 적는다.
 """
-import json, re, sys, time, urllib.parse, urllib.request, http.cookiejar
+import json, re, sys, time, urllib.error, urllib.parse, urllib.request, http.cookiejar
 from concurrent.futures import ThreadPoolExecutor
 
 # 브라우저인 척하지 않고 누구인지 밝힌다. 거절하는 사이트는 넣지 않는다.
@@ -296,12 +296,17 @@ def cmd_detail(ids):
         rid = re.sub(r"\D", "", str(i))
         try:
             v = get(f"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx={rid}")
-            closed = bool(re.search(r"마감된 공고|접수가 마감|채용이 마감|공고가 마감|지원이 마감", v))
+# 진행 중이면 제목 끝에 "(D-11)"·"(채용시 마감)" 같은 표시가 있고, 마감되면 없다. 제목을 못 읽으면 None(모름).
+            ti = T(soup(v[:20000]).title)
+            closed = None if "- 사람인" not in ti else not re.search(
+                r"\((?:D-\w+|[^()]*(?:마감|상시|오늘|내일|예정|진행)[^()]*)\)\s*-\s*사람인\s*$", ti)
             d = get(f"https://www.saramin.co.kr/zf_user/jobs/relay/view-detail?rec_idx={rid}&rec_seq=0")
             txt = norm_space(soup(d).get_text(" "))[:1800]
             return {"id": "saramin-" + rid, "closed": closed, "text": txt}
+        except urllib.error.HTTPError as e:
+            return {"id": "saramin-" + rid, "closed": True if e.code in (404, 410) else None, "error": f"HTTP{e.code}"}
         except Exception as e:
-            return {"id": "saramin-" + rid, "error": type(e).__name__}
+            return {"id": "saramin-" + rid, "closed": None, "error": type(e).__name__}
     with ThreadPoolExecutor(max_workers=5) as ex:
         return list(ex.map(one, ids[:60]))
 
