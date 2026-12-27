@@ -9,7 +9,9 @@
 cfg.json 예
   {"sites":["saramin","work24","jumpit","linkareer"], "keywords":["AMR","물류자동화"],
    "regions":["서울","경기"], "max_pages":3, "known":["saramin-55921525", ...],
-   "career":"exp", "years":1, "edu":null}
+   "career":"exp", "years":1, "edu":null,
+   "known_rows":[["saramin-55921525","회사","제목"], ...]}
+  - known_rows를 주면 회사·제목이 같은 공고는 새 공고에서 빼고 same에 [known_id ↔ 새 주소]로 준다.
   - career·years·edu를 주면 경력·학력이 안 맞는 공고를 미리 뺀다(표기가 애매하면 남긴다).
   - 출력: posts=새 공고만, seen=이미 아는 공고 중 오늘 다시 보인 id, dropped=미리 뺀 수.
   - known: 이미 보드에 있는 id. 한 페이지가 전부 known이면 그 키워드는 거기서 멈춘다(증분).
@@ -286,8 +288,9 @@ def cmd_search(cfg):
     sites = [s for s in cfg.get("sites", ["saramin"]) if s in SITES]
     kws = [k for k in cfg.get("keywords", []) if k][:10]
     regions = cfg.get("regions", [])
-    known = set(cfg.get("known", []))
-    mp = int(cfg.get("max_pages", 3))
+    rows = cfg.get("known_rows", [])  # [[id, 회사, 제목], ...]
+    known = set(cfg.get("known", [])) | {r[0] for r in rows}
+    mp = max(3, min(8, int(cfg.get("max_pages", 3))))  # 첫 페이지만 보고 끝내지 않게 최소 3
     jobs = [(x, k) for x in sites for k in kws]
     res, errs, seen, dropped = {}, [], set(), 0
     with ThreadPoolExecutor(max_workers=6) as ex:
@@ -306,41 +309,98 @@ def cmd_search(cfg):
                     res[x["id"]]["keyword"] += ", " + x["keyword"] if x["keyword"] not in res[x["id"]]["keyword"] else ""
                 else:
                     res[x["id"]] = x
+    # 번호는 다르지만 회사·제목이 같은 공고(다른 사이트·재등록·예전 번호)는 새 공고에서 빼고 same으로 알려 준다
+    byco = {}
+    for r in rows:
+        byco.setdefault(co_key(r[1]), []).append(r)
+    same, fresh = [], []
+    order = {"사람인": 0, "점핏": 1, "링커리어": 2, "고용24": 3}
+    for x in sorted(res.values(), key=lambda x: order.get(x["site"], 9)):
+        ck = co_key(x["company"])
+        old = next((r for r in byco.get(ck, []) if ck and same_title(r[2], x["title"], x["company"])), None)
+        if old:
+            same.append({"known_id": old[0], "id": x["id"], "site": x["site"], "url": x["url"], "deadline": x.get("deadline"), "deadline_text": x["deadline_text"]})
+            continue
+        fresh.append(x)
+        byco.setdefault(ck, []).append([x["id"], x["company"], x["title"]])
+    res = {x["id"]: x for x in fresh}
     stats = {}
     for x in res.values():
         stats[x["site"]] = stats.get(x["site"], 0) + 1
-    return {"count": len(res), "by_site": stats, "errors": errs, "seen": sorted(seen), "dropped": dropped, "posts": list(res.values())}
+    return {"count": len(res), "by_site": stats, "errors": errs, "seen": sorted(seen), "dropped": dropped, "same": same, "posts": list(res.values())}
+
+
+def co_key(c):
+    return re.sub(r"[^0-9a-z가-힣]", "", re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사", "", (c or "").lower()))
+
+
+def title_key(title, company=""):
+    """비교용 제목: 회사 이름(앞에 붙은 것)·법인 표기·공백·기호를 뺀다."""
+    t = re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사", "", (title or "").lower())
+    k, c = re.sub(r"[^0-9a-z가-힣]", "", t), co_key(company)
+    return k[len(c):] if c and k.startswith(c) and len(k) > len(c) + 1 else k
+
+
+def same_title(a, b, company=""):
+    """같은 공고 제목인가. 앞의 [태그]가 한쪽에만 있거나, 한쪽이 잘린 경우도 같다고 본다."""
+    tags = lambda t: re.sub(r"^(?:\s*[\[(][^\])]*[\])])+", "", t or "")
+    A, B = title_key(a, company), title_key(b, company)
+    if not A or not B:
+        return False
+    if A == B:
+        return True
+    at, bt = re.match(r"\s*[\[(]", a or ""), re.match(r"\s*[\[(]", b or "")
+    if bool(at) != bool(bt) and title_key(tags(a), company) == title_key(tags(b), company) and len(title_key(tags(a), company)) >= 6:
+        return True
+    x, y = sorted((A, B), key=len)
+    return len(x) >= 12 and len(x) >= 0.6 * len(y) and y.startswith(x) and bool(re.search(r"(…|\.\.\.|\([^)]*)\s*$", (a if len(A) <= len(B) else b)))
 
 
 def cmd_match(rows):
-    """[[옛 id, 회사, 제목], ...] → 회사 이름으로 사람인을 검색해 제목이 같은 공고의 실제 번호를 찾는다."""
-    key = lambda t: re.sub(r"[^0-9a-z가-힣]", "", (t or "").lower())
-    co = lambda c: re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사", "", c or "").strip()
+    """[[옛 id, 회사, 제목], ...] → [[옛 id, 실제 번호|null, 그 회사 공고 수, 목록을 끝까지 봤나, 못 찾았을 때 그 회사의 현재 제목들], ...]"""
     by = {}
     for r in rows:
-        by.setdefault(co(r[1]), []).append(r)
+        by.setdefault(re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사", "", r[1] or "").strip(), []).append(r)
 
     def one(c):
         try:
-            items = [x for p in (1, 2) for x in saramin_page(c, [], p)[1]]
+            total, items = saramin_page(c, [], 1)
+            for p in range(2, min(5, (total + 39) // 40) + 1):
+                items += saramin_page(c, [], p)[1]
         except Exception as e:
-            return [[r[0], None, type(e).__name__] for r in by[c]]
-        items = [x for x in items if key(co(x["company"])) == key(c)]
+            return [[r[0], None, type(e).__name__, False, []] for r in by[c]]
+        full = total <= 200
+        items = [x for x in items if co_key(x["company"]) == co_key(c)]
         out = []
         for r in by[c]:
-            k = key(r[2])
-            hit = {x["id"][8:] for x in items if key(x["title"]) == k} or \
-                  {x["id"][8:] for x in items if len(k) >= 12 and key(x["title"]).startswith(k)}
-            # 같은 제목이 여러 개면 어느 것인지 모르니 가장 최근 번호
-            out.append([r[0], max(hit, key=int) if hit else None, len(items)])
+            hit = [x["id"][8:] for x in items if same_title(r[2], x["title"], c)]
+            out.append([r[0], max(hit, key=int) if hit else None, len(items), full, [] if hit else [x["title"] for x in items][:30]])
         return out
     with ThreadPoolExecutor(max_workers=4) as ex:
         return [y for o in ex.map(one, by) for y in o]
 
 
 def cmd_detail(ids):
-    """사람인 rec_idx 목록 → 본문 앞부분, 마감 여부."""
+    """사람인 id("saramin-번호")나 고용24 공고 url 목록 → 본문 앞부분, 마감 여부(closed: True/False/None=모름)."""
+    def w24(u):
+        try:
+            s = soup(get(u))
+            for e in s.select("script,style,header,footer,nav"):
+                e.extract()
+            t = norm_space(s.get_text(" "))
+            i = t.find("직무내용")
+            m = re.search(r"wantedAuthNo=(\w+)", u)
+            d = re.search(r"접수 기간\s*[\d.]+\s*\([^)]*\)\s*~\s*(\d{4})\.(\d\d)\.(\d\d)", t)
+            end = "-".join(d.groups()) if d else None
+            today = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 9 * 3600))
+            return {"id": "work24-" + (m.group(1) if m else ""), "closed": (end < today) if end else None, "deadline": end,
+                    "text": re.sub(r"\s*더보기 접기.*?(?=모집 인원|접수 기간|$)", " ", t[i + 4:], count=1)[:1800].strip() if i >= 0 else ""}
+        except Exception as e:
+            return {"id": u, "closed": None, "error": type(e).__name__}
+
     def one(i):
+        if "work24.go.kr/" in str(i):
+            return w24(str(i))
         rid = re.sub(r"\D", "", str(i))
         try:
             v = get(f"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx={rid}")
