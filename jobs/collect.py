@@ -7,16 +7,21 @@
   python3 -I collect.py company names.json > out.json  # 사람인 기업 정보(형태·사원수·매출·설립)
 
 cfg.json 예
-  {"sites":["saramin","incruit","work24","jumpit"], "keywords":["AMR","물류자동화"],
-   "regions":["서울","경기"], "max_pages":3, "known":["saramin-55921525", ...]}
+  {"sites":["saramin","work24","jumpit","linkareer"], "keywords":["AMR","물류자동화"],
+   "regions":["서울","경기"], "max_pages":3, "known":["saramin-55921525", ...],
+   "career":"exp", "years":1, "edu":null}
+  - career·years·edu를 주면 경력·학력이 안 맞는 공고를 미리 뺀다(표기가 애매하면 남긴다).
+  - 출력: posts=새 공고만, seen=이미 아는 공고 중 오늘 다시 보인 id, dropped=미리 뺀 수.
   - known: 이미 보드에 있는 id. 한 페이지가 전부 known이면 그 키워드는 거기서 멈춘다(증분).
 잡코리아는 셸에서 막혀 있어 여기서 수집하지 않는다(저녁 작업이 WebFetch로 직접 본다).
+인크루트는 robots.txt에서 Claude 수집을 거부하므로 수집하지 않는다. 고용24가 인크루트 등의 공고를 함께 보여 준다.
 출력은 UTF-8 JSON. 실패한 곳은 "errors"에 적는다.
 """
 import json, re, sys, time, urllib.parse, urllib.request, http.cookiejar
 from concurrent.futures import ThreadPoolExecutor
 
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+# 브라우저인 척하지 않고 누구인지 밝힌다. 거절하는 사이트는 넣지 않는다.
+UA = "JobBoardPersonal/1.0 (+https://leso12.github.io/jobs/)"
 REG = {"서울": "101000", "경기": "102000", "광주": "103000", "대구": "104000", "대전": "105000", "부산": "106000",
        "울산": "107000", "인천": "108000", "강원": "109000", "경남": "110000", "경북": "111000", "전남": "112000",
        "전북": "113000", "충북": "114000", "충남": "115000", "제주": "116000", "세종": "118000"}
@@ -68,7 +73,38 @@ def region_ok(loc, regions):
         return True
     if "해외" in regions and ("해외" in loc or not any(s in loc for s in SIDO)):
         return True
-    return any(loc.startswith(r) or (" " + r) in loc for r in regions if r in SIDO)
+    # "경기 광주시"가 "광주"(광역시)로 잡히지 않게, 쉼표·가운뎃점으로 나눈 각 근무지의 첫머리만 본다
+    parts = [p.strip() for p in re.split(r"[,·/]", loc) if p.strip()]
+    return any(p.startswith(r) for p in parts for r in regions if r in SIDO)
+
+
+def career_ok(t, career, years):
+    t = (t or "").replace(" ", "")
+    if not career or not t or "무관" in t:
+        return True
+    if career == "new":
+        return "신입" in t or not re.search(r"경력", t)
+    if "신입" in t and "경력" not in t:
+        return False
+    if "신입" in t:
+        return True
+    n = int(years or 0)
+    m = re.search(r"(\d+)~(\d+)년", t)
+    if m:
+        return int(m.group(1)) <= n + 1 and int(m.group(2)) >= n
+    m = re.search(r"(\d+)년(↓|이하|미만)", t)
+    if m:
+        return int(m.group(1)) >= n
+    m = re.search(r"(\d+)년", t)
+    return int(m.group(1)) <= n + 1 if m else True
+
+
+def edu_ok(t, edu):
+    t = t or ""
+    if not edu or not t or "무관" in t:
+        return True
+    need = 5 if "박사" in t else 4 if "석사" in t else 2 if re.search(r"초대졸|전문대|2,3년|2·3년", t) else 3 if re.search(r"대졸|대학교", t) else 1 if "고졸" in t or "고등" in t else 0
+    return need <= int(edu)
 
 
 # ── 사람인 ──
@@ -102,33 +138,6 @@ def saramin_page(kw, regions, page):
             "tags": re.sub(r"\s*(등록일|수정일).*$", "", sector), "posted": reg.group(2) if reg else "",
         })
     return total, out
-
-
-# ── 인크루트 ──
-def incruit_page(kw, regions, page):
-    html = get("https://search.incruit.com/list/search.asp?" + urllib.parse.urlencode(
-        {"col": "job", "kw": kw.encode("cp949", "ignore"), "startno": str((page - 1) * 30)}), enc="cp949")
-    s = soup(html)
-    out = []
-    for r in s.select("ul.c_row"):
-        a = next((x for x in r.select("a") if "jobpost.asp" in (x.get("href") or "")), None)
-        if not a:
-            continue
-        m = re.search(r"job=(\d+)", a["href"])
-        if not m:
-            continue
-        cols = [T(c) for c in r.select("li")]
-        corp = T(r.select_one(".cpname, .cell_first a, a.cpname")) or (cols[0].split(" 관심기업")[0] if cols else "")
-        info = " ".join(cols)
-        loc = next((p for p in re.findall(r"((?:서울|경기|인천|부산|대구|광주|대전|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)[^\s]*(?:\s[^\s]+[시군구])?)", info)), "")
-        car = (re.search(r"(신입·경력|경력무관|신입|경력\s*\d+년[↑↓]?|경력)", info) or [None])[0] or ""
-        edu = (re.search(r"(학력무관|고졸[↑]?|초대졸[↑]?|대졸[↑]?|석사[↑]?|박사[↑]?)", info) or [None])[0] or ""
-        dl = (re.search(r"(~\s*\d\d\.\d\d[^\s]*|상시채용|채용시)", info) or [None])[0] or ""
-        out.append({"site": "인크루트", "id": "incruit-" + m.group(1),
-                    "url": "https://job.incruit.com/jobdb_info/jobpost.asp?job=" + m.group(1),
-                    "title": norm_space(a.get("title") or T(a)), "company": norm_space(corp),
-                    "location": loc, "career": car, "edu": edu, "emp_type": "", "deadline_text": dl, "tags": ""})
-    return 0, out
 
 
 # ── 고용24(워크넷) ──
@@ -179,7 +188,28 @@ def jumpit_page(kw, regions, page):
     return int(r.get("totalCount") or 0), out
 
 
-SITES = {"saramin": (saramin_page, 40), "incruit": (incruit_page, 30), "work24": (work24_page, 50), "jumpit": (jumpit_page, 16)}
+# ── 링커리어(신입·인턴) ──
+def linkareer_page(kw, regions, page):
+    html = get("https://linkareer.com/list/recruit?" + urllib.parse.urlencode({"filterBy_q": kw, "page": str(page)}))
+    m = re.search(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+    st = json.loads(m.group(1))["props"]["pageProps"].get("__APOLLO_STATE__", {}) if m else {}
+    JT = {"NEW": "신입", "EXPERIENCED": "경력", "INTERN": "인턴(신입)", "CONTRACT": "계약직"}
+    out = []
+    for k, v in st.items():
+        if not k.startswith("Activity:") or not v.get("title"):
+            continue
+        ca = v.get("recruitCloseAt")
+        day = time.strftime("%Y-%m-%d", time.gmtime(ca / 1000 + 9 * 3600)) if ca else None
+        jt = [JT.get(x, x) for x in v.get("jobTypes") or []]
+        out.append({"site": "링커리어", "id": "linkareer-" + str(v["id"]), "url": "https://linkareer.com/activity/" + str(v["id"]),
+                    "title": norm_space(v["title"]), "company": v.get("organizationName") or "",
+                    "location": ", ".join(r.get("name", "") for r in v.get("regions") or []),
+                    "career": "·".join(x for x in jt if x != "계약직"), "edu": "", "emp_type": "계약직" if "계약직" in jt else "",
+                    "deadline": day, "deadline_text": day or "상시", "tags": ""})
+    return 0, out
+
+
+SITES = {"linkareer": (linkareer_page, 20), "saramin": (saramin_page, 40), "work24": (work24_page, 50), "jumpit": (jumpit_page, 16)}
 
 
 def crawl_kw(site, kw, regions, max_pages, known):
@@ -210,13 +240,19 @@ def cmd_search(cfg):
     regions = cfg.get("regions", [])
     known = set(cfg.get("known", []))
     mp = int(cfg.get("max_pages", 3))
-    jobs = [(s, k) for s in sites for k in kws]
-    res, errs = {}, []
+    jobs = [(x, k) for x in sites for k in kws]
+    res, errs, seen, dropped = {}, [], set(), 0
     with ThreadPoolExecutor(max_workers=6) as ex:
         for got, e in ex.map(lambda sk: crawl_kw(sk[0], sk[1], regions, mp, known), jobs):
             errs += e
             for x in got:
                 if not region_ok(x.get("location"), regions):
+                    continue
+                if x["id"] in known:
+                    seen.add(x["id"])
+                    continue
+                if not (career_ok(x.get("career"), cfg.get("career"), cfg.get("years")) and edu_ok(x.get("edu"), cfg.get("edu"))):
+                    dropped += 1
                     continue
                 if x["id"] in res:
                     res[x["id"]]["keyword"] += ", " + x["keyword"] if x["keyword"] not in res[x["id"]]["keyword"] else ""
@@ -225,7 +261,33 @@ def cmd_search(cfg):
     stats = {}
     for x in res.values():
         stats[x["site"]] = stats.get(x["site"], 0) + 1
-    return {"count": len(res), "by_site": stats, "errors": errs, "posts": list(res.values())}
+    return {"count": len(res), "by_site": stats, "errors": errs, "seen": sorted(seen), "dropped": dropped, "posts": list(res.values())}
+
+
+def cmd_match(rows):
+    """[[옛 id, 회사, 제목], ...] → 회사 이름으로 사람인을 검색해 제목이 같은 공고의 실제 번호를 찾는다."""
+    key = lambda t: re.sub(r"[^0-9a-z가-힣]", "", (t or "").lower())
+    co = lambda c: re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사", "", c or "").strip()
+    by = {}
+    for r in rows:
+        by.setdefault(co(r[1]), []).append(r)
+
+    def one(c):
+        try:
+            items = [x for p in (1, 2) for x in saramin_page(c, [], p)[1]]
+        except Exception as e:
+            return [[r[0], None, type(e).__name__] for r in by[c]]
+        items = [x for x in items if key(co(x["company"])) == key(c)]
+        out = []
+        for r in by[c]:
+            k = key(r[2])
+            hit = {x["id"][8:] for x in items if key(x["title"]) == k} or \
+                  {x["id"][8:] for x in items if len(k) >= 12 and key(x["title"]).startswith(k)}
+            # 같은 제목이 여러 개면 어느 것인지 모르니 가장 최근 번호
+            out.append([r[0], max(hit, key=int) if hit else None, len(items)])
+        return out
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        return [y for o in ex.map(one, by) for y in o]
 
 
 def cmd_detail(ids):
@@ -291,5 +353,5 @@ def cmd_company(names):
 if __name__ == "__main__":
     cmd, path = sys.argv[1], sys.argv[2]
     arg = json.load(open(path, encoding="utf-8"))
-    out = {"search": cmd_search, "detail": cmd_detail, "company": cmd_company}[cmd](arg)
+    out = {"search": cmd_search, "detail": cmd_detail, "match": cmd_match, "company": cmd_company}[cmd](arg)
     json.dump(out, sys.stdout, ensure_ascii=False, indent=1)
