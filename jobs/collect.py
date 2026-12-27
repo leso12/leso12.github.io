@@ -63,11 +63,47 @@ def norm_space(s):
     return re.sub(r"\s+", " ", s or "").strip()
 
 
+LONG = {"충청북도": "충북", "충청남도": "충남", "전라북도": "전북", "전라남도": "전남", "경상북도": "경북", "경상남도": "경남",
+        "전북특별자치도": "전북", "강원특별자치도": "강원", "제주특별자치도": "제주", "세종특별자치시": "세종"}
+GWANGJU = ("동구", "서구", "남구", "북구", "광산구")
+
+
+def norm_loc(loc):
+    """근무지 표기를 '서울 강남구' 꼴로 맞춘다. 통합된 '전남광주'는 구 이름으로 광주/전남을 나눈다."""
+    out = []
+    for p in re.split(r"\s*[,·/]\s*", norm_space(loc)):
+        if not p:
+            continue
+        for k, v in LONG.items():
+            if p.startswith(k):
+                p = v + p[len(k):]
+        m = re.match(r"전남광주(?:통합특별시)?\s*(.*)$", p)
+        if m:
+            rest = m.group(1).replace("전체", "").strip()
+            p = ("광주 " + rest) if rest.startswith(GWANGJU) else ("전남 " + rest) if rest else "전남광주"
+        p = re.sub(r"^(서울|부산|대구|인천|광주|대전|울산)(?:특별시|광역시)", r"\1", p)
+        p = re.sub(r"^(경기|강원|제주)도", r"\1", p)
+        p = re.sub(r"^(" + "|".join(SIDO) + r")전체", r"\1", p)
+        out.append(p.strip())
+    # "서울, 구로구"처럼 시·도 뒤에 구만 따로 온 표기는 붙인다
+    res = []
+    for p in out:
+        if res and not p.startswith(tuple(SIDO) + ("전남광주", "재택", "해외", "전국")):
+            sido = res[-1].split()[0]
+            if res[-1] == sido:
+                res[-1] = f"{sido} {p}"
+            else:
+                res.append(f"{sido} {p}")
+        else:
+            res.append(p)
+    return ", ".join(res)
+
+
 def region_ok(loc, regions):
     if not regions:
         return True
     loc = loc or ""
-    if not loc or loc in ("전국",):
+    if not loc or "전국" in loc or "지역무관" in loc:
         return True  # 모르면 남겨 두고 저녁 작업이 판단
     if "재택" in regions and "재택" in loc:
         return True
@@ -75,6 +111,8 @@ def region_ok(loc, regions):
         return True
     # "경기 광주시"가 "광주"(광역시)로 잡히지 않게, 쉼표·가운뎃점으로 나눈 각 근무지의 첫머리만 본다
     parts = [p.strip() for p in re.split(r"[,·/]", loc) if p.strip()]
+    if any(p == "전남광주" for p in parts) and ("광주" in regions or "전남" in regions):
+        return True
     return any(p.startswith(r) for p in parts for r in regions if r in SIDO)
 
 
@@ -100,10 +138,10 @@ def career_ok(t, career, years):
 
 
 def edu_ok(t, edu):
-    t = t or ""
+    t = norm_space(t).replace("2~3년", "23년").split("~")[0]  # "초대졸 ~ 대졸"이면 낮은 쪽이 요구 학력
     if not edu or not t or "무관" in t:
         return True
-    need = 5 if "박사" in t else 4 if "석사" in t else 2 if re.search(r"초대졸|전문대|2,3년|2·3년", t) else 3 if re.search(r"대졸|대학교", t) else 1 if "고졸" in t or "고등" in t else 0
+    need = 5 if "박사" in t else 4 if "석사" in t else 2 if re.search(r"초대졸|전문대|2[~,·]?3년", t) else 3 if re.search(r"대졸|대학교", t) else 1 if "고졸" in t or "고등" in t else 0
     return need <= int(edu)
 
 
@@ -141,9 +179,16 @@ def saramin_page(kw, regions, page):
 
 
 # ── 고용24(워크넷) ──
+W24 = {"서울": "11000", "부산": "26000", "대구": "27000", "인천": "28000", "광주": "12000", "전남": "12000", "대전": "30000",
+       "울산": "31000", "세종": "36110", "경기": "41000", "충북": "43000", "충남": "44000", "경북": "47000", "경남": "48000",
+       "제주": "50000", "강원": "51000", "전북": "52000"}
+
+
 def work24_page(kw, regions, page):
+    # 재택·해외를 함께 골랐으면 지역으로 좁히지 않는다
+    codes = [] if any(r not in W24 for r in regions) else sorted({W24[r] for r in regions})
     html = get("https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?" + urllib.parse.urlencode(
-        {"srcKeyword": kw, "pageIndex": str(page), "resultCnt": "50", "sortField": "DATE", "sortOrderBy": "DESC"}))
+        {"srcKeyword": kw, "region": "|".join(codes), "pageIndex": str(page), "resultCnt": "50", "sortField": "DATE", "sortOrderBy": "DESC"}))
     s = soup(html)
     out = []
     for tr in s.select("tr[id^=list]"):
@@ -223,6 +268,9 @@ def crawl_kw(site, kw, regions, max_pages, known):
             break
         for x in items:
             x["keyword"] = kw
+            x["location"] = norm_loc(x.get("location"))
+            x["edu"] = norm_space(x.get("edu"))
+            x["career"] = norm_space(x.get("career"))
         got += items
         if not items or len(items) < per * 0.5:
             break
@@ -319,11 +367,13 @@ def cmd_company(names):
             return {"name": n, "size": "채용대행(실제 회사 비공개)"}
         try:
             s = soup(get("https://www.saramin.co.kr/zf_user/search/company?" + urllib.parse.urlencode({"searchword": q})))
-            cand = None
-            for it in s.select(".item_corp")[:5]:
+            cand = None  # 이름이 똑같은 회사를 먼저, 없으면 앞부분이 같은 회사
+            for it in s.select(".item_corp")[:10]:
                 nm = re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사|\s", "", T(it.select_one(".corp_name, h2, strong")) or "")
-                if nm and (nm == q or nm.startswith(q) or q.startswith(nm)):
+                if nm == q:
                     cand = it; break
+                if cand is None and len(nm) >= 3 and (nm.startswith(q) or q.startswith(nm)):
+                    cand = it
             if not cand:
                 return {"name": n, "found": False, "size": "규모 미확인"}
             addr = re.search(r"기업주소\s*(\S+\s\S+)", T(cand))
@@ -339,10 +389,13 @@ def cmd_company(names):
                 emp = (em.group(1) + "명") if em else ""
                 y = re.search(r"(\d{4})년\s*\d+월\s*\d+일\s*설립", summ)
                 yr = y.group(1) if y else ""
-                rv = re.search(r"매출액\s*([\d,.]+\s*(?:조\s*)?[\d,.]*\s*억)", T(ci))
-                rev = re.sub(r"\s", "", rv.group(1)) if rv else ""
+                # 요약 칸은 "20억 5,069만원 매출액"처럼 값이 이름 앞에 온다
+                rv = re.search(r"(?:([\d,]+)\s*조)?\s*(?:([\d,]+)\s*억)?\s*(?:[\d,]+\s*만)?\s*원?\s*매출액", summ)
+                num = lambda x: int(x.replace(",", "")) if x else 0
+                eok = (num(rv.group(1)) * 10000 + num(rv.group(2))) if rv else 0
+                rev = f"{eok:,}억" if eok else ""
             KEEP = ["대기업", "중견기업", "중소기업", "외국계", "공기업", "공공기관", "코스피", "코스닥", "코넥스", "유가증권", "벤처", "스타트업"]
-            head = [t for t in typ if any(k in t for k in KEEP)]
+            head = [t for t in typ if any(k in t for k in KEEP) and not re.match(r"\d", t)]  # "1000대기업"은 순위 표시라 뺀다
             parts = [" · ".join(head)] if head else []
             if emp: parts.append(emp)
             if rev: parts.append("매출 " + rev)

@@ -152,7 +152,7 @@ li.grp small{color:var(--sub);font-weight:400;margin-left:.4rem}
       <div class="pills" id="sizes"></div>
       <div class="two">
         <select id="fRel" aria-label="관련도"><option value="">관련도 전체</option><option value="상">관련도 상만</option><option value="중">관련도 중만</option></select>
-        <select id="fSite" aria-label="사이트"><option value="">사이트 전체</option><option>사람인</option><option>잡코리아</option><option>고용24</option><option>점핏</option></select>
+        <select id="fSite" aria-label="사이트"><option value="">사이트 전체</option><option>사람인</option><option>잡코리아</option><option>고용24</option><option>점핏</option><option>링커리어</option></select>
       </div>
     </div>
     <div class="status" id="szMsg" role="status"></div>
@@ -276,7 +276,7 @@ function sizeInfo(t,title){
     return{sz:o,est:o.length>1?'제목 기준 추정':''};
   }
   const o=[];let est='';
-  if(/대기업/.test(t))o.push('대기업');
+  if(/(^|[^0-9])대기업/.test(t))o.push('대기업');
   if(/중견기업/.test(t))o.push('중견기업');
   if(/중소기업/.test(t))o.push('중소기업');
   if(/벤처|스타트업/.test(t))o.push('벤처·스타트업');
@@ -347,7 +347,7 @@ async function readFile(f){
 
 // ── 상태 ──
 let person=null,posts=[],sent=new Set(),kws=[],regs=[],sizes=[],sites=[],resumeName='',filter='open',shown=25,dirty=false;
-const SITES=[['saramin','사람인'],['jobkorea','잡코리아'],['work24','고용24(워크넷)'],['jumpit','점핏(개발직)']];
+const SITES=[['saramin','사람인'],['jobkorea','잡코리아'],['work24','고용24(워크넷)'],['jumpit','점핏(개발직)'],['linkareer','링커리어(신입·인턴)']];
 const PAGE=25,openInfo=new Set();
 
 // ── 공고 정리 ──
