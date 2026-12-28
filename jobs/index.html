@@ -62,11 +62,12 @@ textarea{min-height:9rem;resize:vertical;line-height:1.7}
 .stats button[aria-pressed=true] b{color:var(--acc);font-weight:700}
 .stick{position:sticky;top:0;z-index:4;background:var(--card);padding:.45rem 0;margin:-.1rem 0 0}
 .tools{display:grid;grid-template-columns:1fr auto auto;gap:.4rem}
+@media(min-width:700px){.tools{grid-template-columns:15rem auto auto;justify-content:start}}
 #q{margin-top:.4rem}
 .panel .pills button{min-height:2.5rem}
 .panel{border:1px solid var(--line);border-radius:.7rem;padding:.2rem .9rem .9rem;margin-top:.5rem}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.9rem}
-#szMsg{margin:.6rem 0 0}
+#szMsg{margin:.1rem 0 0}
 ul.list{list-style:none;padding:0;margin:.6rem 0 0}
 ul.list li.post{border-top:1px solid var(--line);padding:.75rem 0 .5rem}
 ul.list li.closed .t,ul.list li.closed .top{color:var(--sub)}
@@ -79,7 +80,14 @@ ul.list li.closed .t,ul.list li.closed .top{color:var(--sub)}
 .good{color:var(--acc);font-weight:700}
 .foot{display:flex;align-items:center;gap:.1rem;margin-right:-.5rem}
 .foot .m{flex:1;min-width:0;text-align:left;background:none;border:0;padding:.15rem 0;min-height:2.75rem;line-height:1.5}
-.foot .m u{color:var(--acc);text-decoration:none;white-space:nowrap}
+.foot .m{display:flex;align-items:center;gap:.2rem}
+.foot .m span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot .m svg{flex:none;width:1.1rem;height:1.1rem;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t.seen{color:var(--sub);font-weight:500}
+li.post{cursor:pointer}.info{cursor:auto}
+.why{color:var(--ink);margin-bottom:.5rem}
+.lk{background:none;border:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;font-size:.875rem;min-height:2.5rem;padding:0 .3rem}
+#szMsg{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem}#szMsg:empty{display:none}
 .ic{flex:none;width:2.75rem;height:2.75rem;border:0;background:none;border-radius:.6rem;color:var(--sub);display:inline-flex;align-items:center;justify-content:center}
 .ic svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .ic:hover{background:var(--acc2)}
@@ -101,6 +109,7 @@ details.sec>.in>.f:first-child,details.sec>.in>label.f:first-child{margin-top:.2
 .info a{color:var(--acc)}
 ul.list li.grp{border-top:1px solid var(--line);padding:1.1rem 0 .4rem;font-weight:700;font-size:.92rem;color:var(--acc)}
 ul.list li.grp+li.post{border-top:0;padding-top:.3rem}
+ul.list li.grp:first-child{border-top:0;padding-top:.4rem}
 li.grp small{color:var(--sub);font-weight:400;margin-left:.4rem}
 .empty{color:var(--sub);padding:1.2rem 0}
 .note{background:var(--warnBg);color:var(--warn);border-radius:.6rem;padding:.65rem .8rem;font-size:.9rem;margin:.7rem 0}
@@ -156,7 +165,7 @@ li.grp small{color:var(--sub);font-weight:400;margin-left:.4rem}
     <div class="stick">
      <div class="tools">
       <select id="fSort" aria-label="정렬">
-        <option value="dl">마감 빠른 순</option><option value="dlLate">마감 늦은 순</option><option value="new">최신순</option>
+        <option value="best">추천순</option><option value="dl">마감 빠른 순</option><option value="dlLate">마감 늦은 순</option><option value="new">최신순</option>
         <option value="rel">관련도 순</option><option value="size">기업 규모 큰 순</option><option value="sizeS">기업 규모 작은 순</option>
         <option value="region">지역별</option><option value="site">사이트별</option><option value="co">회사 이름순</option></select>
       <button class="btn" id="qBtn" type="button" aria-expanded="false" aria-controls="q">검색</button>
@@ -179,7 +188,7 @@ li.grp small{color:var(--sub);font-weight:400;margin-left:.4rem}
   </section>
 
   <section class="hide" id="cond" role="tabpanel" aria-labelledby="tabCond">
-   <p class="sub" style="margin:.8rem 0 0">누르면 펼쳐져요. 바꾼 내용은 다음 검색부터 반영돼요.</p>
+   <p class="sub" id="condTip" style="margin:.8rem 0 0">누르면 펼쳐져요. 바꾼 내용은 다음 검색부터 반영돼요.</p>
    <details class="sec" id="dCareer"><summary><b>내 경력</b><span></span></summary><div class="in">
     <div class="sub">이력서 파일과 줄글 중 하나만 있어도 돼요. AI가 읽고 맞는 직무를 찾아요.</div>
     <div class="f">이력서 파일</div>
@@ -385,6 +394,8 @@ function whenTxt(){const d=person.send_days||[1,2,3,4,5,6,7],h=(HOURS.find(x=>x[
 const exWords=()=>$('#pEx').value.split(/[,\n]/).map(x=>x.trim()).filter(x=>x.length>=2).slice(0,20);
 const excluded=p=>!p.mark&&(person.exclude_words||[]).some(w=>(p.company+' '+p.title).toLowerCase().includes(w.toLowerCase()));
 const PAGE=25,openInfo=new Set();
+let allSizes=false,opened=new Set();try{opened=new Set(JSON.parse(localStorage.getItem('jb_opened')||'[]'))}catch(e){}
+const place=p=>String(p.location||'').split(/\s+/).slice(0,2).join(' ');
 
 // ── 공고 정리 ──
 const isReal=u=>/^https:\/\//.test(u||'')&&!/search\/recruit\?searchword=/.test(u);
@@ -420,6 +431,7 @@ const coName=p=>String(p.company||'').replace(/\(주\)|㈜|주식회사|\(유\)|
 function sortSpec(s){
   const K=p=>p.dd===null?9999:p.dd;
   switch(s){
+    case 'best':return{key:p=>p.relevance==='상'?0:1,tie:(a,b)=>(b.first===recentDay)-(a.first===recentDay),group:p=>p.relevance==='상'?'딱 맞는 공고':'비슷한 일 공고'};
     case 'dlLate':return{key:p=>-(p.dd===null?-1:p.dd),tie:()=>0};
     case 'new':return{key:p=>'',tie:(a,b)=>b.first.localeCompare(a.first),group:p=>p.first?`${+p.first.slice(5,7)}월 ${+p.first.slice(8)}일에 올라온 공고`:'날짜 모름'};
     case 'size':return{key:p=>sizeRank(p),tie:(a,b)=>empNum(b)-empNum(a),group:sizeLabel};
@@ -441,22 +453,23 @@ function renderBoard(){
   if(site)base=base.filter(p=>p.site===site);
   if(q)base=base.filter(p=>[p.title,p.company,p.location,p.size,p.reason].join(' ').toLowerCase().includes(q));
   // 위 숫자는 지금 걸린 조건대로 센다. 관심·지원함 표시한 공고는 규모 조건으로 가리지 않는다.
-  const fits=p=>!sizes.length||p.sz.includes('규모 미확인')||p.sz.some(x=>sizes.includes(x));
+  const fits=p=>allSizes||!sizes.length||p.sz.includes('규모 미확인')||p.sz.some(x=>sizes.includes(x));
   const V={open:p=>!p.closed&&fits(p),new:p=>!p.closed&&fits(p)&&p.first===recentDay,soon:p=>!p.closed&&fits(p)&&p.dd!==null&&p.dd<=7,star:marked,closed:p=>p.closed&&fits(p),hidden:()=>true};
   for(const [id,f] of [['#sOpen','open'],['#sNew','new'],['#sSoon','soon'],['#sStar','star'],['#sClosed','closed']])$(id).textContent=(filter==='hidden'&&f!=='hidden')?'–':base.filter(V[f]).length;
   const hb=$('#hidBtn');hb.classList.toggle('hide',!nHid);hb.textContent=filter==='hidden'?'← 숨기지 않은 공고로 돌아가기':`숨긴 공고 ${nHid}건 보기`;
   document.querySelectorAll('#stats button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filter)));
   const list=base.filter(V[filter]);
   const allOpen=base.filter(p=>!p.closed);renderSizes(allOpen);
-  const cutN=allOpen.length-allOpen.filter(fits).length;
-  $('#szMsg').textContent=sizes.length&&filter!=='star'&&filter!=='hidden'?`규모 조건으로 ${cutN}건 가림 (미확인은 표시)`:'';
+  const cutN=sizes.length?allOpen.filter(p=>!p.sz.includes('규모 미확인')&&!p.sz.some(x=>sizes.includes(x))).length:0;
+  $('#szMsg').innerHTML=cutN&&filter!=='star'&&filter!=='hidden'?`<span>${allSizes?'모든 규모를 보는 중':`다른 규모 ${cutN}건은 가렸어요`}</span><button type="button" class="lk" id="allBtn">${allSizes?'내 규모만 보기':'잠깐 다 보기'}</button>`:'';
   const nf=(sizes.length?1:0)+(rel?1:0)+(site?1:0);$('#fBtn').textContent=nf?`필터 ${nf}`:'필터';
   const k=p=>p.dd===null?9999:p.dd;
   const S=sortSpec(sort);
   list.sort((a,b)=>{const ga=S.key(a),gb=S.key(b);return (ga<gb?-1:ga>gb?1:0)||S.tie(a,b)||k(a)-k(b)});
-  try{localStorage.setItem('jb_sort',sort)}catch(e){}
+  try{localStorage.setItem('jb_sort2',sort)}catch(e){}
   const ul=$('#list');
-  if(!posts.length){ul.innerHTML='<li class="empty">아직 모은 공고가 없어요. 조건을 저장해 두면 다음 검색부터 여기에 채워져요.</li>';$('#moreBtn').classList.add('hide');return}
+  $('#stats').classList.toggle('hide',!posts.length);$('.stick').classList.toggle('hide',!posts.length);
+  if(!posts.length){ul.innerHTML=`<li class="empty">${person.active&&person.email?whenTxt()+'에 첫 공고를 모아 여기에 채워 드려요.':'아직 모은 공고가 없어요.<br>내 경력과 메일 주소를 넣고 저장하면 공고를 모으기 시작해요.<br><button type="button" class="btn pri" data-go style="margin-top:.9rem">내 조건 넣으러 가기</button>'}</li>`;$('#moreBtn').classList.add('hide');return}
   if(!list.length){ul.innerHTML='<li class="empty">조건에 맞는 공고가 없어요.</li>';$('#moreBtn').classList.add('hide');return}
   let lastG=null;const gcount={};if(S.group)list.forEach(p=>{const g=S.group(p);gcount[g]=(gcount[g]||0)+1});
   ul.innerHTML=list.slice(0,shown).map(p=>{
@@ -467,10 +480,10 @@ function renderBoard(){
     const on=openInfo.has(p.id);
     const line=(k,v)=>v?`<div><span class="sub">${k}</span> ${v}</div>`:'';
     return head+`<li class="post${p.closed?' closed':''}" data-id="${esc(p.id)}">
-      <div class="top"><span>${esc(p.company)}${p.mark==='applied'?' · <span class="good">지원함</span>':isNew?' · <span class="good">새 공고</span>':''}</span><span class="dd${!p.closed&&p.dd!==null&&p.dd<=3?' urgent':''}">${ddTxt}</span></div>
-      <a class="t" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
-      <div class="foot"><button class="m" data-info aria-expanded="${on}">${p.relevance==='상'?'<span class="good">관련도 상</span> · ':''}${[p.location,p.career,lab].filter(Boolean).map(esc).join(' · ')} <u>${on?'접기':'자세히'}</u></button><button class="ic" data-m="star" aria-pressed="${p.mark==='star'}" aria-label="관심" title="관심"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg></button><button class="ic" data-m="hide" aria-pressed="${p.mark==='hide'}" aria-label="${p.mark==='hide'?'숨김 풀기':'숨기기'}" title="${p.mark==='hide'?'숨김 풀기':'숨기기'}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.mark==='hide'?'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/>':'<path d="M6 6l12 12M18 6L6 18"/>'}</svg></button></div>
-      ${on?`<div class="info">${line('고른 이유',esc(p.reason||''))}${line('관련도',esc(p.relevance||''))}${line('회사',esc(p.size||'규모 미확인')+(p.est?` (${esc(p.est)})`:''))}${line('학력·형태',[p.edu,p.emp_type].filter(Boolean).map(esc).join(' · '))}${line('마감',esc(p.dl||p.deadline_text||''))}${line('출처',esc(p.site)+(sent.has(p.id)?' · 메일로 보냄':''))}${p.url2?`<div><a href="${esc(p.url2)}" target="_blank" rel="noopener noreferrer">다른 사이트에서 보기</a></div>`:''}${p.direct?'':'<div class="sub">공고 주소를 못 찾아서, 제목을 누르면 이 회사의 공고 검색으로 열려요.</div>'}<button class="btn" data-m="applied" aria-pressed="${p.mark==='applied'}">${p.mark==='applied'?'✓ 지원했어요':'지원했어요'}</button></div>`:''}</li>`}).join('');
+      <div class="top"><span>${esc(p.company)}${p.mark==='applied'?' · <span class="good">지원함</span>':isNew?' · <span class="good">새 공고</span>':''}${p.relevance==='상'&&sort!=='best'&&sort!=='rel'?' · <span class="good">딱 맞음</span>':''}</span><span class="dd${!p.closed&&p.dd!==null&&p.dd<=3?' urgent':''}">${ddTxt}</span></div>
+      <a class="t${opened.has(p.id)?' seen':''}" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>
+      <div class="foot"><button class="m" data-info aria-expanded="${on}" aria-label="자세히: ${esc(p.title)}"><span>${[place(p),p.career,lab.replace('(추정)','')].filter(Boolean).map(esc).join(' · ')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button><button class="ic" data-m="star" aria-pressed="${p.mark==='star'}" aria-label="관심" title="관심"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg></button><button class="ic" data-m="hide" aria-pressed="${p.mark==='hide'}" aria-label="${p.mark==='hide'?'숨김 풀기':'숨기기'}" title="${p.mark==='hide'?'숨김 풀기':'숨기기'}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.mark==='hide'?'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/>':'<path d="M6 6l12 12M18 6L6 18"/>'}</svg></button></div>
+      ${on?`<div class="info">${p.reason?`<div class="why">${esc(p.reason)}</div>`:''}${line('근무지',esc(p.location||''))}${line('경력',esc(p.career||''))}${line('회사',esc(p.size||'규모 미확인')+(p.est?` (${esc(p.est)})`:''))}${line('학력·형태',[p.edu,p.emp_type].filter(Boolean).map(esc).join(' · '))}${line('마감',esc(p.dl||p.deadline_text||''))}${line('출처',esc(p.site)+(sent.has(p.id)?' · 메일로 보냄':''))}${p.url2?`<div><a href="${esc(p.url2)}" target="_blank" rel="noopener noreferrer">다른 사이트에서 보기</a></div>`:''}${p.direct?'':'<div class="sub">공고 주소를 못 찾아서, 제목을 누르면 이 회사의 공고 검색으로 열려요.</div>'}<div class="two"><a class="btn pri" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">공고 열기</a><button class="btn" data-m="applied" aria-pressed="${p.mark==='applied'}">${p.mark==='applied'?'✓ 지원했어요':'지원했어요'}</button></div></div>`:''}</li>`}).join('');
   const more=list.length-shown;
   $('#moreBtn').classList.toggle('hide',more<=0);$('#moreBtn').textContent=`${Math.min(more,PAGE)}건 더 보기 (남은 ${more}건)`;
 }
@@ -488,7 +501,13 @@ async function setMark(id,next){
   catch(x){p.mark=prev;renderBoard();toast('표시를 저장하지 못했어요. 다시 눌러 주세요.')}
 }
 $('#list').addEventListener('click',e=>{
-  const b=e.target.closest('li.post button');if(!b)return;
+  if(e.target.closest('[data-go]')){setTab('cond');openSec('#dCareer','#dMail','#dCond');scrollTo(0,0);return}
+  const li=e.target.closest('li.post');if(!li)return;
+  const a=e.target.closest('a');
+  if(a){opened.add(li.dataset.id);li.querySelector('.t').classList.add('seen');try{localStorage.setItem('jb_opened',JSON.stringify([...opened].slice(-600)))}catch(x){}return}
+  if(e.target.closest('.info')&&!e.target.closest('button'))return;
+  if(String(getSelection()))return;
+  const b=e.target.closest('button')||li.querySelector('[data-info]');
   const id=b.closest('li.post').dataset.id,sel=b.dataset.m?`button[data-m=${b.dataset.m}]`:'button[data-info]';
   if(b.hasAttribute('data-info')){openInfo.has(id)?openInfo.delete(id):openInfo.add(id);renderBoard()}
   else{const p=posts.find(x=>x.id===id);setMark(id,(p&&p.mark)===b.dataset.m?null:b.dataset.m)}
@@ -497,10 +516,11 @@ $('#list').addEventListener('click',e=>{
 $('#qBtn').addEventListener('click',()=>{const q=$('#q'),h=q.classList.toggle('hide');$('#qBtn').setAttribute('aria-expanded',String(!h));if(h){if(q.value){q.value='';shown=PAGE;renderBoard()}}else q.focus();$('#qBtn').textContent=h?'검색':'검색 닫기'});
 $('#fBtn').addEventListener('click',()=>{const h=$('#fPanel').classList.toggle('hide');$('#fBtn').setAttribute('aria-expanded',String(!h))});
 
+$('#szMsg').addEventListener('click',e=>{if(e.target.id!=='allBtn')return;allSizes=!allSizes;shown=PAGE;renderBoard();const b=$('#allBtn');if(b)b.focus({preventScroll:true})});
 let szTimer=null;
 document.querySelectorAll('.szp').forEach(box=>box.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  const n=b.dataset.s;sizes=!n?[]:sizes.includes(n)?sizes.filter(x=>x!==n):[...sizes,n];
+  allSizes=false;const n=b.dataset.s;sizes=!n?[]:sizes.includes(n)?sizes.filter(x=>x!==n):[...sizes,n];
   sizes=PICK.filter(x=>sizes.includes(x));renderBoard();sums();
   const again=[...box.querySelectorAll('button')].find(x=>x.dataset.s===n);if(again)again.focus();
   clearTimeout(szTimer);
@@ -583,7 +603,7 @@ $('#saveBtn').addEventListener('click',async()=>{
     const r2=await rpc('jb_save_prefs',{p_token:TOKEN,p:pf});if(r2.error)throw new Error(r2.error);
     const changed=(p.resume!==(person.resume||''))||(p.notes!==(person.notes||''));
     Object.assign(person,p,pf);renderBoard();if(changed)person.needs_classify=true;dirty=false;renderAI();sums();
-    m.textContent=changed?'저장했어요. 다음 검색 때 AI가 이력서·줄글을 다시 읽고 검색해요.':'저장했어요. 다음 검색부터 반영돼요.';m.className='status ok';greet();clearTimeout(barT);barT=setTimeout(()=>{if(!dirty)$('#bar').classList.add('hide')},4000)}
+    m.textContent=changed?(active?`저장했어요. ${whenTxt()}에 AI가 내 경력을 읽고 공고를 찾아요.`:'저장했어요.'):'저장했어요. 다음 검색부터 반영돼요.';m.className='status ok';greet();clearTimeout(barT);barT=setTimeout(()=>{if(!dirty)$('#bar').classList.add('hide')},4000)}
   catch(e){m.textContent=e.message==='bad_email'?'메일 주소를 다시 확인해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';m.className='status err'}
   $('#saveBtn').disabled=false;
 });
@@ -613,7 +633,7 @@ function greet(){
   const r=person.last_run,at=r&&r.at?new Date(r.at):null;
   const last=!r?'아직 검색 전':(at&&!isNaN(at)?at.toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(5,16).replace(/^0?(\d+)-0?(\d+)/,'$1/$2'):r.date)+' 검색';
   $('#hello').textContent=(person.name?person.name+'님 · ':'')+(person.active&&person.email?whenTxt():'메일 꺼짐')+' · '+last;
-  const n=$('#setupNote');const miss=[];
+  const n=$('#setupNote');const miss=[];if(!posts.length&&!(person.active&&person.email)){n.classList.add('hide');return}
   if(!person.keywords.length&&!person.resume&&!person.notes)miss.push('이력서나 경력 내용');
   if(!person.email)miss.push('메일 주소');
   if(miss.length){n.classList.remove('hide');n.innerHTML=`시작하려면 <b>내 조건</b>에서 ${miss.join('와 ')}를 넣고 저장해 주세요.`}else if(!person.active){n.classList.remove('hide');n.textContent='메일 받기가 꺼져 있어요. 매일 검색도 쉬어요. 내 조건에서 켤 수 있어요.'}else n.classList.add('hide');
@@ -664,9 +684,9 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',viewBtns);vi
     if(!tab){$('#noLink').classList.remove('hide');return}loadAdmin(d);return}
   person=d.person;person.keywords=person.keywords||[];sizes=PICK.filter(x=>(person.sizes||[]).includes(x));
   posts=(d.posts||[]).map(norm);sent=new Set(d.sent||[]);
-  try{const sv=localStorage.getItem('jb_sort');if(sv&&$('#fSort').querySelector(`option[value="${sv}"]`))$('#fSort').value=sv}catch(e){}
+  try{const sv=localStorage.getItem('jb_sort2');if(sv&&$('#fSort').querySelector(`option[value="${sv}"]`))$('#fSort').value=sv}catch(e){}
   $('#me').classList.remove('hide');greet();fillForm(person);renderBoard();
-  if(!person.keywords.length&&!person.resume&&!person.notes){setTab('cond');openSec('#dCareer','#dMail')}
+  if(!person.keywords.length&&!person.resume&&!person.notes){setTab('cond');openSec('#dCareer','#dMail','#dCond');$('#condTip').innerHTML='<b>처음이면 펼쳐진 세 칸만 채우고 저장하면 돼요.</b> 나머지는 나중에 바꿔도 돼요.'}
 })();
 })();
 </script>
