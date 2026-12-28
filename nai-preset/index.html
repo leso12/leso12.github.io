@@ -17,6 +17,7 @@ a{color:#f3e6a8}
 .btn{display:block;text-align:center;border-radius:10px;padding:15px 18px;font-weight:700;text-decoration:none;border:1px solid #4a5190;color:#f4f1e6;background:#1f2347;margin:12px 0}
 .btn.go{background:#f3e6a8;border-color:#f3e6a8;color:#1b1d33;font-size:18px}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+details{border:1px solid #343a66;border-radius:10px;padding:0 16px;margin:0 0 8px;background:#191c3a}details[open]{padding-bottom:8px}summary{cursor:pointer;padding:14px 0;font-weight:700}
 .note{font-size:14px;color:#a9add0;margin-top:40px;border-top:1px solid #2a2f56;padding-top:16px}
 </style>
 </head>
@@ -24,19 +25,22 @@ a{color:#f3e6a8}
 <main>
 <h1>NAI 작태 프리셋</h1>
 <p>작태와 캐릭터를 골라 두면, NovelAI에서 생성을 누를 때 프롬프트와 설정이 자동으로 맞춰져요.</p>
-<h2>1. 템퍼몽키 (처음 한 번만)</h2>
-<p>이미 있으면 넘어가세요. 설치한 뒤 크롬 확장 프로그램 관리에서 템퍼몽키 → 세부정보 → <b>사용자 스크립트 허용</b>을 켜 주세요. 이걸 안 켜면 작동하지 않아요.</p>
-<a class="btn" href="https://www.tampermonkey.net/" target="_blank" rel="noopener">템퍼몽키 받기</a>
+<h2>1. 스크립트 도구 (처음 한 번만)</h2>
+<p>쓰는 기기에 맞는 걸 눌러서 준비하세요. 이미 있으면 2번으로 가세요.</p>
+<details id="pc"><summary>PC 크롬·엣지</summary><p>템퍼몽키를 설치하고, 확장 프로그램 관리 → 템퍼몽키 → 세부정보에서 <b>사용자 스크립트 허용</b>을 켜 주세요. 이걸 안 켜면 작동하지 않아요.</p><a class="btn" href="https://www.tampermonkey.net/" target="_blank" rel="noopener">템퍼몽키 받기</a></details>
+<details id="and"><summary>안드로이드</summary><p>폰 크롬에는 확장을 못 넣어서 <b>Firefox</b>를 써야 해요. Firefox를 설치하고, <b>Firefox에서 이 페이지를 연 다음</b> 아래 버튼으로 템퍼몽키를 추가하세요. NovelAI도 Firefox에서 로그인해 쓰면 돼요.</p><a class="btn" href="https://play.google.com/store/apps/details?id=org.mozilla.firefox" target="_blank" rel="noopener">Firefox 받기</a><a class="btn" href="https://addons.mozilla.org/firefox/addon/tampermonkey/" target="_blank" rel="noopener">Firefox용 템퍼몽키 추가</a></details>
+<details id="ios"><summary>아이폰</summary><p>무료 앱 <b>Userscripts</b>를 설치하고 한 번 여세요. 그다음 설정 앱의 Safari → 확장 프로그램에서 Userscripts를 켜고, novelai.net 접근을 허용하세요. 2번은 <b>Safari에서</b> 열고, 스크립트 화면이 뜨면 주소창의 확장 프로그램 메뉴에서 Userscripts를 눌러 설치하세요.</p><a class="btn" href="https://apps.apple.com/kr/app/userscripts/id1463298887" target="_blank" rel="noopener">Userscripts 받기</a></details>
+<script>(function(){var u=navigator.userAgent,k=/iPhone|iPad/.test(u)?'ios':/Android/.test(u)?'and':'pc';document.getElementById(k).open=true})()</script>
 <h2>2. 프리셋 설치</h2>
-<p>누르면 템퍼몽키 설치 창이 떠요. 거기서 <b>설치</b>를 누르면 끝이에요.</p>
+<p>누르면 설치 창이 떠요. 거기서 <b>설치</b>를 누르면 끝이에요.</p>
 <a class="btn go" href="nai-preset.user.js">프리셋 설치하기</a>
 <h2>3. NovelAI에서 확인</h2>
 <p>열려 있던 NovelAI는 새로고침하세요. 화면 오른쪽에 <b>프리셋</b> 버튼이 보이면 성공이에요.</p>
 <a class="btn" href="https://novelai.net/image" target="_blank" rel="noopener">NovelAI 열기</a>
 <h2>쓰는 법</h2>
-<p>프리셋 창에 <b>NovelAI 그림 원본을 끌어다 놓으면</b> 프롬프트와 설정을 꺼내 줘요. 누구를 그릴지 고르고 <b>저장하고 바로 쓰기</b>를 누른 다음, NovelAI에서 생성만 누르면 돼요.</p>
+<p>프리셋 창에 <b>NovelAI 그림 원본을 넣으면</b> 프롬프트와 설정을 꺼내 줘요. 누구를 그릴지 고르고 <b>저장하고 바로 쓰기</b>를 누른 다음, NovelAI에서 생성만 누르면 돼요.</p>
 <p>Claude 답변은 통째로 복사한 뒤 <b>복사한 글 넣기</b>를 누르세요.</p>
-<p class="note">설치 버튼을 눌렀는데 코드 글자만 보이면 템퍼몽키가 없거나 꺼져 있는 거예요. 1번부터 다시 해 주세요.<br>NovelAI와 관계없는 비공식 도구예요. 저장한 작태와 캐릭터는 이 브라우저에만 남아요.</p>
+<p class="note">설치 버튼을 눌렀는데 코드 글자만 보이면 스크립트 도구가 없거나 꺼져 있는 거예요. 1번부터 다시 해 주세요.<br>NovelAI와 관계없는 비공식 도구예요. 저장한 작태와 캐릭터는 이 브라우저에만 남아요.</p>
 </main>
 </body>
 </html>

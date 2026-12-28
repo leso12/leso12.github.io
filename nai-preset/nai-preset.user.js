@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.2.0
+// @version      1.3.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -196,7 +196,7 @@
     const st = curStyle(); if (!st) return;
     const want = MODELS[st.model], el = picker();
     const manual = () => toast('모델을 직접 ' + want + (st.model === 'nai-diffusion-5-full' ? ' (Effort: High)' : '') + '로 바꿔 주세요.\n다르면 생성할 때 막아 드려요.', true);
-    if (!el) return manual();
+    if (!el) return toast('켰어요 · 모델이 ' + want + (st.model === 'nai-diffusion-5-full' ? ' (Effort: High)' : '') + '인지 확인해 주세요.\n다르면 생성할 때 막고 알려 드려요.');
     if (shownModel(el) !== want) {
       el.focus();
       el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true, cancelable: true }));
@@ -307,7 +307,7 @@
     if (use) { S.style = x.id; if (ids) S.chars = ids; if (v.who === 'none') S.chars = []; S.on = true; }
     save();
     if (queue.length) { toast('저장했어요. 다음 그림을 볼게요.'); return nextFile(); }
-    view = null; render();
+    view = null; if (use && small()) open = false; render();
     if (use) { await matchModel(); if (modelOk()) toast('준비됐어요 · ' + [x.name, ...curChars().map((c) => c.name)].join(' + ') + '\n이제 NovelAI에서 생성을 누르세요.'); } else toast('저장했어요 · ' + x.name);
   }
 
@@ -382,12 +382,14 @@
     save(); view = null; render();
     if (backup) return toast('가져왔어요 · 작태 ' + a + '개, 캐릭터 ' + b + '개');
     if (!S.on) { S.on = true; save(); render(); }
+    if (small()) { open = false; render(); }
     await matchModel(true);
     const st = curStyle();
-    toast('입력했어요 · ' + names.join(' + ') + (st ? '\n' + MODELS[st.model] + ' · G' + st.scale + ' · R' + st.rescale + ' · ' + st.width + '×' + st.height : '') + (missing.length ? '\n글에 ' + missing.join(', ') + ' 값이 없어서 기본값을 넣었어요. 수정에서 확인해 주세요.' : '\n이제 생성을 누르면 돼요.') + (modelOk() ? '' : '\n모델은 직접 ' + MODELS[st.model] + '로 바꿔 주세요.'), missing.length || !modelOk());
+    toast('입력했어요 · ' + names.join(' + ') + (st ? '\n' + MODELS[st.model] + ' · G' + st.scale + ' · R' + st.rescale + ' · ' + st.width + '×' + st.height : '') + (missing.length ? '\n글에 ' + missing.join(', ') + ' 값이 없어서 기본값을 넣었어요. 수정에서 확인해 주세요.' : '\n이제 생성을 누르면 돼요.') + (modelOk() ? '' : '\n모델이 ' + MODELS[st.model] + '인지 확인해 주세요.'), missing.length);
   }
 
   /* ---------- 화면 ---------- */
+  const touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches), small = () => window.innerWidth <= 640;
   let root, view = null, open = false, toastTimer;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const CSS = `
@@ -413,6 +415,7 @@
   .opt,.chk{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:11px 12px;border:1px solid #3a4070;border-radius:8px;cursor:pointer;font-size:14px;color:#eceaf4}.opt.on{border-color:#f3e6a8;background:#2b2d49}.opt b,.opt small{display:block}.opt small{color:#a9add0;font-size:12px}.opt input,.chk input{width:18px;height:18px;margin:0;flex:none;accent-color:#f3e6a8}.chk{margin-top:8px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{border-radius:20px;min-height:36px;padding:6px 14px}.chips .on{border-color:#f3e6a8;background:#f3e6a8;color:#1b1d33;font-weight:700}
   .warn{background:#3a3320;color:#f6e9b8;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;margin:8px 0;word-break:keep-all}
+  @media (max-width:640px){.pan{width:100vw;border-left:0}.hd{padding-top:max(14px,env(safe-area-inset-top))}.ft{padding-bottom:max(12px,env(safe-area-inset-bottom))}.bd{padding-bottom:max(24px,env(safe-area-inset-bottom))}input,textarea,select{font-size:16px}button{min-height:44px}.tab{top:30%;padding:14px 9px}.toast{top:max(18px,env(safe-area-inset-top));width:92vw}}
   .ft{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #2a2f56;background:#13152c}.ft .ok{flex:1}
   .over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(19,21,44,.94);border:3px dashed #f3e6a8;color:#f3e6a8;font-size:20px;font-weight:700;pointer-events:none}
   [hidden]{display:none!important}`;
@@ -431,7 +434,7 @@
     <p class="hint">${S.on ? '생성을 누르면 이 조합으로 나가요. NovelAI 화면의 글자는 안 바뀌어요.' : '지금은 꺼져 있어서 NovelAI 화면에 적힌 대로 생성돼요.'}</p>
     ${st ? `<details><summary>프롬프트 보기·복사</summary>${block('기본 프롬프트', [st.base, S.extra].filter(Boolean).join(', '))}${block('원치 않는 콘텐츠', st.neg)}${cs.map((c) => block(esc(c.name), c.prompt) + block(esc(c.name) + ' 원치 않는 콘텐츠', c.neg)).join('')}</details>` : ''}
     <h3>새 프롬 넣기</h3>
-    <button class="drop" data-a="img"><b>그림 끌어다 놓기</b><span>또는 눌러서 파일 고르기 · 여러 장 가능</span></button>
+    <button class="drop" data-a="img"><b>${touch ? '그림 고르기' : '그림 끌어다 놓기'}</b><span>${touch ? 'NovelAI에서 저장한 원본 · 여러 장 가능' : '또는 눌러서 파일 고르기 · 여러 장 가능'}</span></button>
     <div class="two"><button data-a="clip">복사한 글 넣기</button><button data-a="new-style">직접 쓰기</button></div>
     <h3>작태 ${S.styles.length}</h3>${S.styles.map((s) => `<div class="row"><button class="pick ${s.id === S.style ? 'on' : ''}" aria-pressed="${s.id === S.style}" data-a="style" data-id="${s.id}">${thumb(s)}<div><span>${esc(s.name)}</span><small>${MODELS[s.model]} · G${s.scale} · R${s.rescale}</small></div></button><button data-a="edit-style" data-id="${s.id}" aria-label="${esc(s.name)} 수정">수정</button></div>`).join('')}
     <h3>캐릭터 ${S.charList.length}</h3><p class="hint" style="margin-top:-4px">여러 명을 같이 고를 수 있어요.</p>${S.charList.map((c) => `<div class="row"><button class="pick ${S.chars.includes(c.id) ? 'on' : ''}" aria-pressed="${S.chars.includes(c.id)}" data-a="char" data-id="${c.id}"><div><span>${esc(c.name)}</span></div></button><button data-a="edit-char" data-id="${c.id}" aria-label="${esc(c.name)} 수정">수정</button></div>`).join('')}
@@ -494,7 +497,7 @@
     else if (a === 'got-save') return takeGot(false);
     else if (a === 'got-char') { keepGot(); S.chars = S.chars.includes(id) ? S.chars.filter((x) => x !== id) : [...S.chars, id]; view.who = S.chars.length ? 'mine' : view.chars.length ? 'pic' : 'none'; save(); return reGot(); }
     else if (a === 'cp') { const t = b.closest('.pb').querySelector('p').textContent; try { await navigator.clipboard.writeText(t); toast('복사했어요.'); } catch (err) { window.prompt('아래 글을 복사해 주세요.', t); } return; }
-    else if (a === 'toggle') { S.on = !S.on; save(); render(); if (S.on) await matchModel(); else toast('껐어요. 이제 화면에 적힌 내용대로 생성돼요.'); return; }
+    else if (a === 'toggle') { S.on = !S.on; save(); if (S.on && small()) open = false; render(); if (S.on) await matchModel(); else toast('껐어요. 이제 화면에 적힌 내용대로 생성돼요.'); return; }
     else if (a === 'style') { S.style = id; save(); render(); if (S.on) await matchModel(); return; }
     else if (a === 'char') { S.chars = S.chars.includes(id) ? S.chars.filter((x) => x !== id) : [...S.chars, id]; save(); }
     else if (a === 'edit-style') view = { edit: 'style', id };
@@ -505,7 +508,7 @@
     else if (a === 'paste') view = { edit: 'paste' };
     else if (a === 'paste-ok') return fromText(val('txt'));
     else if (a === 'img') return root.getElementById('file').click();
-    else if (a === 'copy') { const t = JSON.stringify({ styles: S.styles, charList: S.charList }); try { await navigator.clipboard.writeText(t); toast('복사했어요.'); } catch (err) { window.prompt('아래 글을 복사해 주세요.', t); } return; }
+    else if (a === 'copy') { const t = JSON.stringify({ styles: S.styles.map(({ thumb: _, ...x }) => x), charList: S.charList }); try { await navigator.clipboard.writeText(t); toast('복사했어요.'); } catch (err) { window.prompt('아래 글을 복사해 주세요.', t); } return; }
     else if (a === 'save-style') {
       const o = {}; for (const k of ['name', 'model', 'scale', 'rescale', 'steps', 'seed', 'width', 'height', 'base', 'neg']) o[k] = val(k);
       const i = S.styles.findIndex((x) => x.id === view.id), old = S.styles[i];
