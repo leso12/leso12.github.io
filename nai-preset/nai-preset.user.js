@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.0.0
+// @version      1.1.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -48,8 +48,12 @@
       { id: 'c-kairen', name: '카이런',
         prompt: 'boy, adult, 1.1::mature male, aged up::, 1.3::handsome::, dark navy hair, short hair, 1.2::parted bangs, swept bangs::, 1.1::straight eyebrows::, -1::v-shaped eyebrows::, 1.5::black eyes::, 1.3::large irises::, 1.2::detailed eyes, eye highlights::, long eyes, eyelashes, 0.4::half-closed eyes::, straight nose, defined jawline, broad shoulders, calm, expressionless, closed mouth, looking at viewer, black military uniform, high collar, silver embroidery, silver frogging, epaulettes',
         neg: '1.4::small pupils, small irises, sanpaku::, 1.4::green eyes, grey eyes, light-colored eyes, blue eyes, purple eyes::, 1.2::glaring, angry, furrowed brow::, 1.2::shota, young, teenage, baby face::, 1.2::pointy chin, narrow face, thin neck, narrow shoulders::, blunt bangs, blush, empty eyes, small eyes, round eyes, thin eyebrows, smile, middle-aged, wrinkled skin, glasses' },
+      { id: 'c-kairen-light', name: '카이런 (가볍게)',
+        prompt: 'boy, adult, mature male, male focus, handsome, dark navy hair, short hair, parted bangs, swept bangs, straight eyebrows, 1.2::black eyes::, detailed eyes, eye highlights, eyelashes, straight nose, defined jawline, broad shoulders, cool gaze, expressionless, closed mouth, black military uniform, high collar, silver embroidery, silver frogging, epaulettes',
+        neg: '1girl, breasts, feminine, shota, baby face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, blush, middle-aged, facial hair, glasses' },
     ],
   };
+  DEFAULTS.style = 's-badnick'; DEFAULTS.chars = ['c-kairen-light']; DEFAULTS.rev = 2;
 
   /* ---------- 저장 ---------- */
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -57,7 +61,14 @@
   let S = clone(DEFAULTS);
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && Array.isArray(saved.styles) && Array.isArray(saved.charList)) S = Object.assign(clone(DEFAULTS), saved);
+    if (saved && Array.isArray(saved.styles) && Array.isArray(saved.charList)) {
+      S = Object.assign(clone(DEFAULTS), saved, { rev: saved.rev || 1 });
+      if (S.rev < 2) { // 1.1에서 추가된 기본 항목을 한 번만 넣고 골라 둠
+        for (const [k, id] of [['styles', 's-badnick'], ['charList', 'c-kairen-light']]) if (!S[k].some((x) => x.id === id)) S[k].push(clone(DEFAULTS[k].find((x) => x.id === id)));
+        S.style = 's-badnick'; S.chars = ['c-kairen-light']; S.rev = 2;
+        localStorage.setItem(KEY, JSON.stringify(S));
+      }
+    }
   } catch (e) { /* 저장본이 깨졌으면 기본값 */ }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('저장하지 못했어요: ' + e.message, true); return false; }
@@ -179,6 +190,7 @@
   async function until(fn, ms) { const end = Date.now() + ms; for (;;) { const v = fn(); if (v) return v; if (Date.now() > end) return null; await wait(80); } }
   const picker = () => document.querySelector('input[aria-label="Select the Model"]');
   const shownModel = (el) => String((el.closest('[class*=control]') || el.parentElement).textContent || '').trim();
+  const modelOk = () => { const st = curStyle(), el = picker(); return !!(st && el && shownModel(el) === MODELS[st.model]); };
   async function matchModel() {
     const st = curStyle(); if (!st) return;
     const want = MODELS[st.model], el = picker();
@@ -250,18 +262,80 @@
     }
     toast('작태를 꺼냈어요. 이름을 정하고 저장하세요.' + (known ? '' : '\n모델 버전은 추정이라 Full/Curated를 확인해 주세요.') + (c.strength != null && /Img2Img/i.test(c.request_type || '') ? '\nImage2Image로 만든 그림이라 이 작태만으로는 똑같이 안 나와요.' : ''), !known);
   }
-  function fromText(txt) {
-    let j;
-    try { j = JSON.parse(txt.trim().replace(/^```\w*\s*|\s*```$/g, '')); } catch (e) { return toast('붙여넣은 글을 읽지 못했어요.\n{ 로 시작해서 } 로 끝나는 부분을 전부 복사했는지 봐 주세요.', true); }
+  /* 채팅 답변을 통째로 읽기: 제목 줄 다음에 나오는 한글 없는 줄을 프롬프트로 봄 */
+  function parseReply(txt) {
+    const lines = String(txt).replace(/\r/g, '').split('\n').map((l) => l.trim());
+    const plain = (l) => l.replace(/^[#>\-•\s]+|[*`_]{2,}/g, '').trim();
+    const head = (l) => {
+      const t = plain(l); if (!t || t.length > 70 || (t.match(/,/g) || []).length > 2) return null;
+      let m;
+      if ((m = t.match(/^캐릭터\s*(\d+)(.*)$/))) return { k: /Undesired|원치 않는/i.test(m[2]) ? 'cn' : 'cp', i: +m[1], rest: m[2] };
+      if (/^(Undesired Content|원치 않는 콘텐츠)/i.test(t)) return { k: 'neg' };
+      if ((m = t.match(/^(?:기본\s*)?프롬프트\s*(.*)$/)) || (m = t.match(/^Base Prompt\s*(.*)$/i))) return { k: 'base', rest: m[1] };
+      return null;
+    };
+    const styles = [], chars = {}; let cur = null, buf = [], neg = '', cname = (r) => ((r || '').match(/[가-힣]{2,}/g) || []).find((w) => !/^(그대로|공통|왼쪽|오른쪽|원문|원본|프롬프트|전체)$/.test(w));
+    const flush = () => {
+      const v = buf.join(' ').replace(/\s+/g, ' ').trim().replace(/[,\s]+$/, ''); buf = [];
+      if (!cur || !v) return;
+      if (cur.k === 'base') styles.push({ base: v, label: cname(cur.rest) || '' });
+      else if (cur.k === 'neg') neg = neg || v;
+      else { const c = chars[cur.i] || (chars[cur.i] = { prompt: '', neg: '' }); if (cur.k === 'cp') { c.prompt = v; c.name = cname(cur.rest); } else c.neg = v; }
+      cur = null;
+    };
+    for (const l of lines) {
+      const h = head(l);
+      if (h) { flush(); cur = h; continue; }
+      if (/^```/.test(l)) { if (buf.length) flush(); continue; }
+      if (!cur) continue;
+      if (!l || /[가-힣]/.test(l) || !/[,:]/.test(l)) { if (buf.length) flush(); continue; }
+      buf.push(l);
+    }
+    flush();
+    if (!styles.length) return null;
+    const t = txt.replace(/\*/g, ''), f = (re) => { const m = t.match(re); return m ? Number(m[1]) : null; };
+    const modelLine = lines.map(plain).find((l) => /모델/.test(l) && /V(4\.5|5)\b/.test(l)) || t, mm = modelLine.match(/V(4\.5|5)\s*(Full|Curated)?/i);
+    const model = 'nai-diffusion-' + (mm && mm[1] === '4.5' ? '4-5' : '5') + '-' + (mm && /curated/i.test(mm[2] || '') ? 'curated' : 'full');
+    const wh = t.match(/(\d{3,4})\s*[×xX]\s*(\d{3,4})/), q = /Quality Tags[^\n,.]{0,12}켜/i.test(t), uc = /UC Preset[^\n,.]{0,6}Heavy/i.test(t);
+    const missing = [!mm && '모델', f(/Guidance\D{0,4}([\d.]+)/i) === null && 'Guidance', f(/Rescale\D{0,4}([\d.]+)/i) === null && 'Rescale'].filter(Boolean);
+    const artist = (b) => (b.match(/artist:\s*([^,:]+)/g) || []).slice(0, 2).map((a) => a.replace(/artist:\s*/, '').replace(/[_ ]?\(.*$/, '').trim()).join('·');
+    return {
+      missing,
+      list: [
+        ...styles.map((x) => ({ type: 'style', name: [artist(x.base) || '붙여넣은 작태', x.label].filter(Boolean).join(' '), model, steps: f(/Steps\D{0,4}(\d+)/i), scale: f(/Guidance\D{0,4}([\d.]+)/i), rescale: f(/Rescale\D{0,4}([\d.]+)/i), seed: f(/Seed\s*:?\s*(\d{4,})/i), width: wh && wh[1], height: wh && wh[2],
+          base: x.base.replace(/,\s*$/, '') + (q ? Q45 : ''), neg: (uc ? UC45 : '') + neg })),
+        ...Object.values(chars).filter((c) => c.prompt).map((c) => ({ type: 'char', name: c.name || (/navy hair/.test(c.prompt) ? '카이런' : '캐릭터'), prompt: c.prompt, neg: c.neg })),
+      ],
+    };
+  }
+  const same = (a, b, ks) => ks.every((k) => String(a[k] ?? '') === String(b[k] ?? ''));
+  const freeName = (arr, n) => { let x = n, i = 2; while (arr.some((o) => o.name === x)) x = n + ' ' + i++; return x; };
+  async function fromText(txt) {
+    let j, missing = [];
+    try { j = JSON.parse(txt.trim().replace(/^```\w*\s*|\s*```$/g, '')); } catch (e) { const got = parseReply(txt); if (!got) return toast('붙여넣은 글에서 프롬프트를 찾지 못했어요.\n채팅 답변을 \'기본 프롬프트\' 제목까지 포함해서 복사해 주세요.', true); j = got.list; missing = got.missing; }
     const list = Array.isArray(j) ? j : j && j.styles ? [...j.styles.map((s) => ({ ...s, type: 'style' })), ...(j.charList || []).map((c) => ({ ...c, type: 'char' }))] : [j];
-    let a = 0, b = 0;
+    let a = 0, b = 0; const names = [], picked = [], backup = list.length > 6;
+    let first = null;
     for (const o of list) {
       if (!o || typeof o !== 'object') continue;
-      if (o.type === 'style' && o.base) { const x = cleanStyle(o); S.styles.push(x); S.style = x.id; a++; }
-      else if (o.type === 'char' && o.prompt) { const x = cleanChar(o); S.charList.push(x); if (list.length < 4) S.chars = [x.id]; b++; }
+      if (o.type === 'style' && o.base) {
+        const x = cleanStyle(o), old = S.styles.find((y) => same(x, y, ['base', 'neg', 'model', 'scale', 'rescale', 'steps', 'seed', 'width', 'height']));
+        if (!old) { x.name = freeName(S.styles, x.name); S.styles.push(x); }
+        if (!first) { first = old || x; names.push(first.name); } a++;
+      } else if (o.type === 'char' && o.prompt) {
+        const x = cleanChar(o), old = S.charList.find((y) => same(x, y, ['prompt', 'neg']));
+        if (!old) { x.name = freeName(S.charList, x.name); S.charList.push(x); }
+        picked.push((old || x).id); names.push((old || x).name); b++;
+      }
     }
     if (!a && !b) return toast('작태나 캐릭터를 찾지 못했어요.', true);
-    save(); view = null; render(); toast('추가했어요 · 작태 ' + a + '개, 캐릭터 ' + b + '개');
+    if (!backup) { if (first) S.style = first.id; if (picked.length) S.chars = picked; }
+    save(); view = null; render();
+    if (backup) return toast('가져왔어요 · 작태 ' + a + '개, 캐릭터 ' + b + '개');
+    if (!S.on) { S.on = true; save(); render(); }
+    await matchModel(true);
+    const st = curStyle();
+    toast('입력했어요 · ' + names.join(' + ') + (st ? '\n' + MODELS[st.model] + ' · G' + st.scale + ' · R' + st.rescale + ' · ' + st.width + '×' + st.height : '') + (missing.length ? '\n글에 ' + missing.join(', ') + ' 값이 없어서 기본값을 넣었어요. 수정에서 확인해 주세요.' : '\n이제 생성을 누르면 돼요.') + (modelOk() ? '' : '\n모델은 직접 ' + MODELS[st.model] + '로 바꿔 주세요.'), missing.length || !modelOk());
   }
 
   /* ---------- 화면 ---------- */
@@ -291,18 +365,19 @@
     const st = curStyle();
     return `<button class="main ${S.on ? 'on' : ''}" data-a="toggle">${S.on ? '켜짐 · 누르면 끄기' : '꺼짐 · 누르면 켜기'}</button>
     <p class="hint">켜 두면 NovelAI 화면에 적힌 프롬프트 대신 아래에서 고른 내용으로 생성돼요. 화면의 글자는 안 바뀌는 게 정상이에요.</p>
+    <button class="main ok" data-a="clip">채팅 답변 복사한 것 자동 입력</button><p class="hint">Claude 답변을 통째로 복사한 다음 이 버튼을 누르세요. 작태, 캐릭터, 설정을 한 번에 넣고 켜 줘요.</p>
     <h3>작태</h3>${S.styles.map((s) => `<div class="row"><button class="pick ${s.id === S.style ? 'on' : ''}" data-a="style" data-id="${s.id}"><span>${esc(s.name)}</span><small>${MODELS[s.model]} · G${s.scale} · R${s.rescale}${s.seed !== null ? ' · 시드 고정' : ''}</small></button><button data-a="edit-style" data-id="${s.id}" aria-label="${esc(s.name)} 수정">수정</button></div>`).join('')}
     <h3>캐릭터 (여러 명 가능)</h3>${S.charList.map((c) => `<div class="row"><button class="pick ${S.chars.includes(c.id) ? 'on' : ''}" data-a="char" data-id="${c.id}"><span>${esc(c.name)}</span></button><button data-a="edit-char" data-id="${c.id}" aria-label="${esc(c.name)} 수정">수정</button></div>`).join('')}
     <div class="row"><button data-a="new-char">캐릭터 새로 만들기</button></div>
     <label for="extra">이번에만 더할 태그 (배경, 포즈 등)</label><input id="extra" value="${esc(S.extra)}" placeholder="예: sitting, library">
-    <h3>작태 추가</h3><div class="act" style="margin-top:0"><button data-a="img">그림에서 꺼내기</button><button data-a="paste">글로 붙여넣기</button><button data-a="new-style">직접 만들기</button></div>
-    <h3>백업</h3><div class="act" style="margin-top:0"><button data-a="copy">전체 복사하기</button></div><p class="hint">복사한 글을 다른 기기의 '글로 붙여넣기'에 넣으면 그대로 옮겨져요.</p>
+    <h3>작태 추가</h3><div class="act" style="margin-top:0"><button data-a="img">그림에서 꺼내기</button><button data-a="paste">글 직접 붙여넣기</button><button data-a="new-style">직접 만들기</button></div>
+    <h3>백업</h3><div class="act" style="margin-top:0"><button data-a="copy">전체 복사하기</button></div><p class="hint">복사한 글을 다른 기기의 '글 직접 붙여넣기'에 넣으면 그대로 옮겨져요.</p>
     <input type="file" accept="image/png,image/webp" id="file" hidden>`;
   }
   const area = (id, label, v) => `<label for="${id}">${label}</label><textarea id="${id}">${esc(v)}</textarea>`;
   const field = (id, label, v, extra) => `<div><label for="${id}">${label}</label><input id="${id}" value="${esc(v ?? '')}" inputmode="decimal" ${extra || ''}></div>`;
   function editHtml() {
-    if (view.edit === 'paste') return `${area('txt', '작태나 캐릭터 글을 붙여넣으세요', '')}<div class="act"><button class="ok" data-a="paste-ok">추가하기</button><button data-a="back">취소</button></div>`;
+    if (view.edit === 'paste') return `${area('txt', 'Claude 답변이나 백업한 글을 통째로 붙여넣으세요', '')}<div class="act"><button class="ok" data-a="paste-ok">추가하기</button><button data-a="back">취소</button></div>`;
     if (view.edit === 'char') { const c = S.charList.find((x) => x.id === view.id); return `<label for="name">이름</label><input id="name" value="${esc(c.name)}">${area('prompt', '캐릭터 프롬프트', c.prompt)}${area('neg', '캐릭터 원치 않는 콘텐츠', c.neg)}<div class="act"><button class="ok" data-a="save-char">저장</button><button data-a="back">취소</button><button class="del" data-a="del-char">삭제</button></div>`; }
     const s = S.styles.find((x) => x.id === view.id);
     return `<label for="name">이름</label><input id="name" value="${esc(s.name)}"><label for="model">모델</label><select id="model">${Object.entries(MODELS).map(([k, v]) => `<option value="${k}" ${k === s.model ? 'selected' : ''}>${v}</option>`).join('')}</select>
@@ -317,7 +392,7 @@
     tab.classList.toggle('on', S.on); tab.textContent = S.on ? '프리셋 켜짐' : '프리셋';
     tab.title = S.on && curStyle() ? curStyle().name : '';
     const bd = root.querySelector('.bd'), y = view ? 0 : bd.dataset.list === '1' ? bd.scrollTop : 0;
-    root.querySelector('.hd b').textContent = view ? { style: '작태 수정', char: '캐릭터 수정', paste: '글로 붙여넣기' }[view.edit] : 'NAI 작태 프리셋';
+    root.querySelector('.hd b').textContent = view ? { style: '작태 수정', char: '캐릭터 수정', paste: '글 붙여넣기' }[view.edit] : 'NAI 작태 프리셋';
     bd.innerHTML = view ? editHtml() : listHtml(); bd.dataset.list = view ? '0' : '1'; bd.scrollTop = y;
   }
   const val = (id) => root.getElementById(id).value;
@@ -334,6 +409,7 @@
     else if (a === 'edit-char') view = { edit: 'char', id };
     else if (a === 'new-style') { const s = cleanStyle({ name: '새 작태' }); S.styles.push(s); S.style = s.id; save(); view = { edit: 'style', id: s.id }; }
     else if (a === 'new-char') { const c = cleanChar({ name: '새 캐릭터' }); S.charList.push(c); save(); view = { edit: 'char', id: c.id }; }
+    else if (a === 'clip') { let t = ''; try { t = await navigator.clipboard.readText(); } catch (err) { /* 권한 없음 */ } if (t.trim()) return fromText(t); view = { edit: 'paste' }; render(); toast('클립보드를 읽을 수 없어서 붙여넣기 칸을 열었어요.'); return; }
     else if (a === 'paste') view = { edit: 'paste' };
     else if (a === 'paste-ok') return fromText(val('txt'));
     else if (a === 'img') return root.getElementById('file').click();
