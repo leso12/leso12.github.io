@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.1.0
+// @version      1.2.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -86,6 +86,7 @@
       sampler: String(o.sampler || 'k_euler_ancestral'), noise: String(o.noise || 'karras'),
       width: size(o.width, 832), height: size(o.height, 1216), seed: num(o.seed),
       base: String(o.base || ''), neg: String(o.neg || ''),
+      thumb: /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(o.thumb || '') && o.thumb.length < 40000 ? o.thumb : '',
     };
   }
   const cleanChar = (o) => ({ id: uid('c'), name: String(o.name || '이름 없는 캐릭터').slice(0, 60), prompt: String(o.prompt || ''), neg: String(o.neg || '') });
@@ -244,25 +245,74 @@
     const stream = new Blob([read(len)]).stream().pipeThrough(new DecompressionStream('gzip'));
     return JSON.parse(await new Response(stream).text());
   }
+  async function makeThumb(file) {
+    try {
+      const b = await createImageBitmap(file), w = 120, h = 150, k = Math.max(w / b.width, h / b.height), c = document.createElement('canvas');
+      c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+      x.drawImage(b, (w - b.width * k) / 2, Math.min(0, (h - b.height * k) * 0.15), b.width * k, b.height * k);
+      return c.toDataURL('image/jpeg', 0.75);
+    } catch (e) { return ''; }
+  }
+  let queue = [];
+  async function addFiles(files) {
+    const list = [...files].filter((f) => /^image\//.test(f.type) || /\.(png|webp)$/i.test(f.name));
+    if (!list.length) return toast('PNG 그림 파일을 넣어 주세요.', true);
+    queue = list; await nextFile();
+  }
+  async function nextFile() {
+    while (queue.length) {
+      const f = queue.shift();
+      try { if (await fromImage(f)) return; } catch (e) { toast('그림을 읽지 못했어요: ' + e.message, true); }
+    }
+    view = null; render();
+  }
   async function fromImage(file) {
     let info = pngText(await file.arrayBuffer());
     if (!info.Comment) { try { info = await hiddenText(file); } catch (e) { info = {}; } }
-    if (!info.Comment) return toast('이 그림엔 작태 기록이 안 남아 있어요.\n캡처나 다시 저장한 그림 말고 원본 파일을 넣어 주세요.', true);
+    if (!info.Comment) { toast('이 그림엔 프롬프트가 안 남아 있어요.\n캡처나 다시 저장한 그림 말고 원본 파일을 넣어 주세요.', true); return false; }
     const c = JSON.parse(info.Comment), src = String(info.Source || ''), hash = (src.match(/[0-9A-F]{8}$/) || [])[0];
     const known = KNOWN_SOURCE[hash];
     const model = known || (/V5/.test(src) ? 'nai-diffusion-5-full' : /V4\.5/.test(src) ? 'nai-diffusion-4-5-full' : null);
-    if (!model) return toast('V4.5나 V5로 뽑은 그림이 아니라서 쓸 수 없어요.\n(' + (src || '모델 기록 없음') + ')', true);
+    if (!model) { toast('V4.5나 V5로 뽑은 그림이 아니라서 쓸 수 없어요.\n(' + (src || '모델 기록 없음') + ')', true); return false; }
     const vp = (c.v4_prompt && c.v4_prompt.caption) || {}, vn = (c.v4_negative_prompt && c.v4_negative_prompt.caption) || {};
-    const st = cleanStyle({ name: '주운 작태 ' + (S.styles.length + 1), model, steps: c.steps, scale: c.scale, rescale: c.cfg_rescale, sampler: c.sampler, noise: c.noise_schedule, width: c.width, height: c.height, seed: null, base: vp.base_caption || c.prompt, neg: vn.base_caption || c.uc });
-    S.styles.push(st); S.style = st.id;
-    const chars = (vp.char_captions || []).map((x, i) => ({ p: x.char_caption, n: ((vn.char_captions || [])[i] || {}).char_caption || '' })).filter((x) => x.p);
-    save(); view = { edit: 'style', id: st.id }; render();
-    if (chars.length && window.confirm('작태를 저장했어요. 그림 속 캐릭터 프롬프트 ' + chars.length + '개도 캐릭터 목록에 저장할까요?\n(지금 고른 캐릭터는 그대로예요)')) {
-      chars.forEach((x) => S.charList.push(cleanChar({ name: '주운 캐릭터 ' + (S.charList.length + 1), prompt: x.p, neg: x.n }))); save(); render();
-    }
-    toast('작태를 꺼냈어요. 이름을 정하고 저장하세요.' + (known ? '' : '\n모델 버전은 추정이라 Full/Curated를 확인해 주세요.') + (c.strength != null && /Img2Img/i.test(c.request_type || '') ? '\nImage2Image로 만든 그림이라 이 작태만으로는 똑같이 안 나와요.' : ''), !known);
+    const st = cleanStyle({ model, steps: c.steps, scale: c.scale, rescale: c.cfg_rescale, sampler: c.sampler, noise: c.noise_schedule, width: c.width, height: c.height, seed: null, base: vp.base_caption || c.prompt, neg: vn.base_caption || c.uc, thumb: await makeThumb(file) });
+    st.name = artist(st.base) || '새 작태';
+    const chars = (vp.char_captions || []).map((x, i) => ({ prompt: String(x.char_caption || ''), neg: ((vn.char_captions || [])[i] || {}).char_caption || '' })).filter((x) => x.prompt);
+    const mine = curChars();
+    view = { edit: 'got', st, chars, seed: num(c.seed), guess: !known, i2i: /Img2Img/i.test(c.request_type || '') ? num(c.strength) : null, refs: (c.director_reference_strengths || c.reference_strength_multiple || []).length, who: mine.length ? 'mine' : chars.length ? 'pic' : 'none' };
+    open = true; render(); return true;
   }
+  const gender = (t) => (/(^|,|\s)(1?girl|female)\b/i.test(t) ? 'girl' : /(^|,|\s)(1?boy|male)\b/i.test(t) ? 'boy' : '');
+  /* 작태 원문이 1girl인데 내 캐릭터가 남자면 바꿔 줄 수 있는지 */
+  function swapNeeded(v) {
+    if (v.who !== 'mine') return null;
+    const cs = curChars(); if (cs.length !== 1) return null;
+    const g = gender(cs[0].prompt), has = /\b1 ?girl\b/i.test(v.st.base) ? 'girl' : /\b1 ?boy\b/i.test(v.st.base) ? 'boy' : '';
+    return g && has && g !== has ? { from: has, to: g } : null;
+  }
+  async function takeGot(use) {
+    const v = view, st = v.st;
+    st.name = val('name').trim() || st.name; st.model = val('model');
+    st.base = val('base'); st.neg = val('neg');
+    const sw = swapNeeded(v), box = root.getElementById('swap');
+    if (sw && box && box.checked) st.base = st.base.replace(new RegExp('\\b1 ?' + sw.from + '\\b', 'gi'), '1' + sw.to);
+    const sd = root.getElementById('keepseed'); st.seed = sd && sd.checked ? v.seed : null;
+    let x = S.styles.find((y) => same(st, y, ['base', 'neg', 'model', 'scale', 'rescale', 'steps', 'seed', 'width', 'height']));
+    if (x) { if (!x.thumb) x.thumb = st.thumb; } else { st.name = freeName(S.styles, st.name); S.styles.unshift(st); x = st; }
+    let ids = null;
+    if (v.who === 'pic') ids = v.chars.map((c, i) => {
+      const old = S.charList.find((y) => same(c, y, ['prompt', 'neg'])); if (old) return old.id;
+      const n = cleanChar({ ...c, name: freeName(S.charList, val('cn' + i).trim() || '새 캐릭터') }); S.charList.unshift(n); return n.id;
+    });
+    if (use) { S.style = x.id; if (ids) S.chars = ids; if (v.who === 'none') S.chars = []; S.on = true; }
+    save();
+    if (queue.length) { toast('저장했어요. 다음 그림을 볼게요.'); return nextFile(); }
+    view = null; render();
+    if (use) { await matchModel(); if (modelOk()) toast('준비됐어요 · ' + [x.name, ...curChars().map((c) => c.name)].join(' + ') + '\n이제 NovelAI에서 생성을 누르세요.'); } else toast('저장했어요 · ' + x.name);
+  }
+
   /* 채팅 답변을 통째로 읽기: 제목 줄 다음에 나오는 한글 없는 줄을 프롬프트로 봄 */
+  const artist = (b) => (b.match(/artist:\s*([^,:]+)/g) || []).slice(0, 2).map((a) => a.replace(/artist:\s*/, '').replace(/[_ ]?\(.*$/, '').trim()).join('·');
   function parseReply(txt) {
     const lines = String(txt).replace(/\r/g, '').split('\n').map((l) => l.trim());
     const plain = (l) => l.replace(/^[#>\-•\s]+|[*`_]{2,}/g, '').trim();
@@ -298,7 +348,6 @@
     const model = 'nai-diffusion-' + (mm && mm[1] === '4.5' ? '4-5' : '5') + '-' + (mm && /curated/i.test(mm[2] || '') ? 'curated' : 'full');
     const wh = t.match(/(\d{3,4})\s*[×xX]\s*(\d{3,4})/), q = /Quality Tags[^\n,.]{0,12}켜/i.test(t), uc = /UC Preset[^\n,.]{0,6}Heavy/i.test(t);
     const missing = [!mm && '모델', f(/Guidance\D{0,4}([\d.]+)/i) === null && 'Guidance', f(/Rescale\D{0,4}([\d.]+)/i) === null && 'Rescale'].filter(Boolean);
-    const artist = (b) => (b.match(/artist:\s*([^,:]+)/g) || []).slice(0, 2).map((a) => a.replace(/artist:\s*/, '').replace(/[_ ]?\(.*$/, '').trim()).join('·');
     return {
       missing,
       list: [
@@ -351,32 +400,64 @@
   button{font-size:14px;border:1px solid #3a4070;background:#1f2347;color:#eceaf4;border-radius:8px;padding:9px 12px;cursor:pointer;min-height:40px}button:hover{border-color:#8189c4}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #f3e6a8;outline-offset:1px}
   .main{width:100%;font-weight:700;font-size:15px;min-height:48px;margin-bottom:6px}.main.on{background:#f3e6a8;color:#1b1d33;border-color:#f3e6a8}
   .hint{color:#a9add0;font-size:13px;line-height:1.5;margin:4px 0 14px;word-break:keep-all}
-  h3{font-size:14px;margin:18px 0 8px}.row{display:flex;gap:6px;margin-bottom:6px}.pick{flex:1;text-align:left;min-width:0}.pick span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick small{color:#a9add0;font-size:12px}.pick.on{border-color:#f3e6a8;background:#2b2d49}.pick.on span::before{content:"✓ ";color:#f3e6a8}
+  h3{font-size:14px;margin:18px 0 8px}.row{display:flex;gap:6px;margin-bottom:6px}.pick{flex:1;text-align:left;min-width:0}.pick span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick small{color:#a9add0;font-size:12px}.pick.on{border-color:#f3e6a8;background:#2b2d49}.pick.on span::before{content:"✓ ";color:#f3e6a8}
   label{display:block;font-size:13px;color:#c5c8e4;margin:12px 0 4px}input,textarea,select{width:100%;background:#0c0e20;color:#f1effa;border:1px solid #3a4070;border-radius:8px;padding:9px 10px;font-size:14px}textarea{min-height:110px;resize:vertical;line-height:1.45}
   .g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.act{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.ok{background:#f3e6a8;color:#1b1d33;border-color:#f3e6a8;font-weight:700}.del{color:#ffb3ab;margin-left:auto}
   .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483002;max-width:min(440px,92vw);background:#20254d;color:#f4f1e6;border:1px solid #6e77b8;border-radius:10px;padding:12px 16px;font-size:14px;line-height:1.5;white-space:pre-line;word-break:keep-all}.toast.bad{background:#4a1f28;border-color:#ff9c92}
+  .now{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #343a66;border-radius:12px;margin-bottom:10px;background:#191c3a}.now.on{border-color:#f3e6a8}.now div,.pick div{min-width:0;flex:1}.now b,.now span,.now small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now b{font-size:16px}.now span{color:#d9dbf0}.now small{color:#a9add0;font-size:12px;margin-top:2px}
+  .th{flex:none;width:44px;height:55px;border-radius:7px;object-fit:cover;background:#2b3060;color:#f3e6a8;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px;text-transform:uppercase}.now .th{width:60px;height:75px}.pick{display:flex;align-items:center;gap:10px}
+  .drop{display:block;width:100%;padding:24px 14px;border:2px dashed #6e77b8;background:#191c3a;border-radius:12px;text-align:center}.drop b{display:block;font-size:16px;color:#f3e6a8}.drop span{color:#c5c8e4;font-size:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  details{border-top:1px solid #2a2f56;margin-top:14px;padding-top:4px}summary{cursor:pointer;padding:10px 0;color:#c5c8e4;font-size:14px}summary:focus-visible{outline:2px solid #f3e6a8}
+  .pb{margin:0 0 12px}.pb div{display:flex;align-items:center;justify-content:space-between}.pb b{font-size:13px}.pb button{min-height:32px;padding:4px 10px;font-size:13px}.pb p,.peek{margin:6px 0 0;background:#0c0e20;border-radius:8px;padding:9px 10px;font-size:13px;line-height:1.5;max-height:110px;overflow:auto;overflow-wrap:anywhere;color:#d9dbf0;user-select:text}
+  .big{display:flex;gap:14px;align-items:flex-start}.big>div{flex:1;min-width:0}.big .th{width:84px;height:105px;font-size:30px}.sub{display:block;color:#a9add0;font-size:12px;margin-top:6px}
+  .opt,.chk{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:11px 12px;border:1px solid #3a4070;border-radius:8px;cursor:pointer;font-size:14px;color:#eceaf4}.opt.on{border-color:#f3e6a8;background:#2b2d49}.opt b,.opt small{display:block}.opt small{color:#a9add0;font-size:12px}.opt input,.chk input{width:18px;height:18px;margin:0;flex:none;accent-color:#f3e6a8}.chk{margin-top:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{border-radius:20px;min-height:36px;padding:6px 14px}.chips .on{border-color:#f3e6a8;background:#f3e6a8;color:#1b1d33;font-weight:700}
+  .warn{background:#3a3320;color:#f6e9b8;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;margin:8px 0;word-break:keep-all}
+  .ft{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #2a2f56;background:#13152c}.ft .ok{flex:1}
+  .over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(19,21,44,.94);border:3px dashed #f3e6a8;color:#f3e6a8;font-size:20px;font-weight:700;pointer-events:none}
   [hidden]{display:none!important}`;
   function toast(msg, bad) {
     if (!root) return;
     const t = root.querySelector('.toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 9000 : 5000);
   }
+  const thumb = (s) => (s && s.thumb ? `<img class="th" src="${s.thumb}" alt="">` : `<i class="th">${esc(((s && s.name) || '?').trim().slice(0, 1))}</i>`);
+  const setLine = (s) => `${MODELS[s.model]} · G${s.scale} · R${s.rescale} · ${s.width}×${s.height}${s.seed !== null ? ' · 시드 고정' : ''}`;
+  const block = (t, v) => (v ? `<div class="pb"><div><b>${t}</b><button data-a="cp">복사</button></div><p>${esc(v)}</p></div>` : '');
   function listHtml() {
-    const st = curStyle();
-    return `<button class="main ${S.on ? 'on' : ''}" data-a="toggle">${S.on ? '켜짐 · 누르면 끄기' : '꺼짐 · 누르면 켜기'}</button>
-    <p class="hint">켜 두면 NovelAI 화면에 적힌 프롬프트 대신 아래에서 고른 내용으로 생성돼요. 화면의 글자는 안 바뀌는 게 정상이에요.</p>
-    <button class="main ok" data-a="clip">채팅 답변 복사한 것 자동 입력</button><p class="hint">Claude 답변을 통째로 복사한 다음 이 버튼을 누르세요. 작태, 캐릭터, 설정을 한 번에 넣고 켜 줘요.</p>
-    <h3>작태</h3>${S.styles.map((s) => `<div class="row"><button class="pick ${s.id === S.style ? 'on' : ''}" data-a="style" data-id="${s.id}"><span>${esc(s.name)}</span><small>${MODELS[s.model]} · G${s.scale} · R${s.rescale}${s.seed !== null ? ' · 시드 고정' : ''}</small></button><button data-a="edit-style" data-id="${s.id}" aria-label="${esc(s.name)} 수정">수정</button></div>`).join('')}
-    <h3>캐릭터 (여러 명 가능)</h3>${S.charList.map((c) => `<div class="row"><button class="pick ${S.chars.includes(c.id) ? 'on' : ''}" data-a="char" data-id="${c.id}"><span>${esc(c.name)}</span></button><button data-a="edit-char" data-id="${c.id}" aria-label="${esc(c.name)} 수정">수정</button></div>`).join('')}
-    <div class="row"><button data-a="new-char">캐릭터 새로 만들기</button></div>
-    <label for="extra">이번에만 더할 태그 (배경, 포즈 등)</label><input id="extra" value="${esc(S.extra)}" placeholder="예: sitting, library">
-    <h3>작태 추가</h3><div class="act" style="margin-top:0"><button data-a="img">그림에서 꺼내기</button><button data-a="paste">글 직접 붙여넣기</button><button data-a="new-style">직접 만들기</button></div>
-    <h3>백업</h3><div class="act" style="margin-top:0"><button data-a="copy">전체 복사하기</button></div><p class="hint">복사한 글을 다른 기기의 '글 직접 붙여넣기'에 넣으면 그대로 옮겨져요.</p>
-    <input type="file" accept="image/png,image/webp" id="file" hidden>`;
+    const st = curStyle(), cs = curChars();
+    return `<div class="now ${S.on ? 'on' : ''}">${thumb(st)}<div><b>${st ? esc(st.name) : '작태를 골라 주세요'}</b><span>${cs.length ? cs.map((c) => esc(c.name)).join(', ') : '캐릭터 없음'}</span><small>${st ? setLine(st) : ''}</small></div></div>
+    <button class="main ${S.on ? 'on' : ''}" data-a="toggle">${S.on ? '켜짐 · 누르면 끄기' : '이 조합으로 켜기'}</button>
+    <p class="hint">${S.on ? '생성을 누르면 이 조합으로 나가요. NovelAI 화면의 글자는 안 바뀌어요.' : '지금은 꺼져 있어서 NovelAI 화면에 적힌 대로 생성돼요.'}</p>
+    ${st ? `<details><summary>프롬프트 보기·복사</summary>${block('기본 프롬프트', [st.base, S.extra].filter(Boolean).join(', '))}${block('원치 않는 콘텐츠', st.neg)}${cs.map((c) => block(esc(c.name), c.prompt) + block(esc(c.name) + ' 원치 않는 콘텐츠', c.neg)).join('')}</details>` : ''}
+    <h3>새 프롬 넣기</h3>
+    <button class="drop" data-a="img"><b>그림 끌어다 놓기</b><span>또는 눌러서 파일 고르기 · 여러 장 가능</span></button>
+    <div class="two"><button data-a="clip">복사한 글 넣기</button><button data-a="new-style">직접 쓰기</button></div>
+    <h3>작태 ${S.styles.length}</h3>${S.styles.map((s) => `<div class="row"><button class="pick ${s.id === S.style ? 'on' : ''}" aria-pressed="${s.id === S.style}" data-a="style" data-id="${s.id}">${thumb(s)}<div><span>${esc(s.name)}</span><small>${MODELS[s.model]} · G${s.scale} · R${s.rescale}</small></div></button><button data-a="edit-style" data-id="${s.id}" aria-label="${esc(s.name)} 수정">수정</button></div>`).join('')}
+    <h3>캐릭터 ${S.charList.length}</h3><p class="hint" style="margin-top:-4px">여러 명을 같이 고를 수 있어요.</p>${S.charList.map((c) => `<div class="row"><button class="pick ${S.chars.includes(c.id) ? 'on' : ''}" aria-pressed="${S.chars.includes(c.id)}" data-a="char" data-id="${c.id}"><div><span>${esc(c.name)}</span></div></button><button data-a="edit-char" data-id="${c.id}" aria-label="${esc(c.name)} 수정">수정</button></div>`).join('')}
+    <button data-a="new-char">캐릭터 새로 만들기</button>
+    <h3>더할 태그</h3><input id="extra" aria-label="더할 태그" value="${esc(S.extra)}" placeholder="배경, 포즈 등. 예: sitting, library">
+    <details><summary>백업하고 옮기기</summary><p class="hint">전체를 복사해서 다른 기기의 '복사한 글 넣기'로 넣으면 그대로 옮겨져요.</p><button data-a="copy">전체 복사하기</button></details>
+    <input type="file" accept="image/png,image/webp" id="file" multiple hidden>`;
+  }
+  function gotHtml() {
+    const v = view, st = v.st, mine = curChars(), sw = swapNeeded(v);
+    const opt = (k, t, d) => `<label class="opt ${v.who === k ? 'on' : ''}"><input type="radio" name="who" value="${k}" ${v.who === k ? 'checked' : ''}><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span></label>`;
+    return `<div class="big">${thumb(st)}<div><label for="name" style="margin-top:0">작태 이름</label><input id="name" value="${esc(st.name)}"><small class="sub">G${st.scale} · R${st.rescale} · ${st.steps}스텝 · ${st.width}×${st.height}</small></div></div>
+    <label for="model">모델</label><select id="model">${Object.entries(MODELS).map(([k, n]) => `<option value="${k}" ${k === st.model ? 'selected' : ''}>${n}</option>`).join('')}</select>${v.guess ? '<p class="warn">이 파일은 Full인지 Curated인지 확실하지 않아요. 느낌이 다르면 바꿔 보세요.</p>' : ''}
+    <h3>누구를 그릴까요?</h3>
+    ${mine.length ? opt('mine', '내 캐릭터로 바꾸기', esc(mine.map((c) => c.name).join(', '))) : ''}${v.chars.length ? opt('pic', '그림 속 캐릭터 그대로', v.chars.length + '명') : ''}${opt('none', '캐릭터 칸 비우기', '기본 프롬프트에 적힌 대로 나와요')}
+    ${S.charList.length ? `<div class="chips" ${v.who === 'mine' || !mine.length ? '' : 'hidden'}>${S.charList.map((c) => `<button class="${S.chars.includes(c.id) ? 'on' : ''}" aria-pressed="${S.chars.includes(c.id)}" data-a="got-char" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>` : ''}
+    ${v.who === 'pic' ? v.chars.map((c, i) => `<label for="cn${i}">그림 속 캐릭터 ${i + 1} 이름</label><input id="cn${i}" value="${esc(c.name || '새 캐릭터')}"><p class="peek">${esc(c.prompt)}</p>`).join('') : ''}
+    ${sw ? `<label class="chk"><input type="checkbox" id="swap" checked><span>프롬프트의 1${sw.from}을 1${sw.to}로 바꾸기</span></label>` : ''}
+    ${v.seed !== null ? `<label class="chk"><input type="checkbox" id="keepseed" ${v.keep ? 'checked' : ''}><span>시드도 똑같이 고정하기</span></label>` : ''}
+    ${v.i2i !== null ? `<p class="warn">Image2Image로 만든 그림이에요 (Strength ${v.i2i}). 프롬프트만으로는 얼굴이 달라질 수 있으니, 바탕 그림은 NovelAI에 따로 넣어 주세요.</p>` : ''}${v.refs ? '<p class="warn">참조 그림을 같이 쓴 그림이에요. 참조 그림은 파일에 안 들어 있어요.</p>' : ''}
+    <details ${v.more ? 'open' : ''}><summary>프롬프트 확인·수정</summary>${area('base', '기본 프롬프트', st.base)}${area('neg', '원치 않는 콘텐츠', st.neg)}</details>`;
   }
   const area = (id, label, v) => `<label for="${id}">${label}</label><textarea id="${id}">${esc(v)}</textarea>`;
   const field = (id, label, v, extra) => `<div><label for="${id}">${label}</label><input id="${id}" value="${esc(v ?? '')}" inputmode="decimal" ${extra || ''}></div>`;
   function editHtml() {
+    if (view.edit === 'got') return gotHtml();
     if (view.edit === 'paste') return `${area('txt', 'Claude 답변이나 백업한 글을 통째로 붙여넣으세요', '')}<div class="act"><button class="ok" data-a="paste-ok">추가하기</button><button data-a="back">취소</button></div>`;
     if (view.edit === 'char') { const c = S.charList.find((x) => x.id === view.id); return `<label for="name">이름</label><input id="name" value="${esc(c.name)}">${area('prompt', '캐릭터 프롬프트', c.prompt)}${area('neg', '캐릭터 원치 않는 콘텐츠', c.neg)}<div class="act"><button class="ok" data-a="save-char">저장</button><button data-a="back">취소</button><button class="del" data-a="del-char">삭제</button></div>`; }
     const s = S.styles.find((x) => x.id === view.id);
@@ -392,16 +473,27 @@
     tab.classList.toggle('on', S.on); tab.textContent = S.on ? '프리셋 켜짐' : '프리셋';
     tab.title = S.on && curStyle() ? curStyle().name : '';
     const bd = root.querySelector('.bd'), y = view ? 0 : bd.dataset.list === '1' ? bd.scrollTop : 0;
-    root.querySelector('.hd b').textContent = view ? { style: '작태 수정', char: '캐릭터 수정', paste: '글 붙여넣기' }[view.edit] : 'NAI 작태 프리셋';
+    root.querySelector('.hd b').textContent = view ? { style: '작태 수정', char: '캐릭터 수정', paste: '글 붙여넣기', got: queue.length ? '새 프롬 (남은 그림 ' + queue.length + '장)' : '새 프롬' }[view.edit] : 'NAI 작태 프리셋';
     bd.innerHTML = view ? editHtml() : listHtml(); bd.dataset.list = view ? '0' : '1'; bd.scrollTop = y;
+    const ft = root.querySelector('.ft'); ft.hidden = !(view && view.edit === 'got');
   }
   const val = (id) => root.getElementById(id).value;
+  function keepGot() {
+    const v = view; v.st.name = val('name'); v.st.model = val('model'); v.st.base = val('base'); v.st.neg = val('neg');
+    v.chars.forEach((c, i) => { const n = root.getElementById('cn' + i); if (n) c.name = n.value; });
+    const k = root.getElementById('keepseed'); v.keep = !!(k && k.checked); v.more = root.getElementById('base').closest('details').open;
+  }
+  function reGot() { const bd = root.querySelector('.bd'), y = bd.scrollTop; render(); bd.scrollTop = y; }
   async function onClick(e) {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const id = b.dataset.id, a = b.dataset.a;
     if (a === 'open') { open = true; view = null; }
     else if (a === 'close') { open = false; view = null; }
-    else if (a === 'back') view = null;
+    else if (a === 'back') { if (view && view.edit === 'got' && queue.length) return nextFile(); view = null; }
+    else if (a === 'got-use') return takeGot(true);
+    else if (a === 'got-save') return takeGot(false);
+    else if (a === 'got-char') { keepGot(); S.chars = S.chars.includes(id) ? S.chars.filter((x) => x !== id) : [...S.chars, id]; view.who = S.chars.length ? 'mine' : view.chars.length ? 'pic' : 'none'; save(); return reGot(); }
+    else if (a === 'cp') { const t = b.closest('.pb').querySelector('p').textContent; try { await navigator.clipboard.writeText(t); toast('복사했어요.'); } catch (err) { window.prompt('아래 글을 복사해 주세요.', t); } return; }
     else if (a === 'toggle') { S.on = !S.on; save(); render(); if (S.on) await matchModel(); else toast('껐어요. 이제 화면에 적힌 내용대로 생성돼요.'); return; }
     else if (a === 'style') { S.style = id; save(); render(); if (S.on) await matchModel(); return; }
     else if (a === 'char') { S.chars = S.chars.includes(id) ? S.chars.filter((x) => x !== id) : [...S.chars, id]; save(); }
@@ -428,10 +520,22 @@
     if (root || !document.body) return;
     const host = document.createElement('div'); host.id = 'nai-preset-host';
     root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>${CSS}</style><button class="tab" data-a="open"></button><section class="pan" hidden aria-label="NAI 작태 프리셋"><div class="hd"><b></b><button data-a="close">닫기</button></div><div class="bd"></div></section><div class="toast" role="status" hidden></div>`;
+    root.innerHTML = `<style>${CSS}</style><button class="tab" data-a="open"></button><section class="pan" hidden aria-label="NAI 작태 프리셋"><div class="hd"><b></b><button data-a="close">닫기</button></div><div class="bd"></div><div class="ft" hidden><button class="ok" data-a="got-use">저장하고 바로 쓰기</button><button data-a="got-save">저장만</button><button data-a="back">취소</button></div><div class="over" hidden>여기에 놓으세요</div></section><div class="toast" role="status" hidden></div>`;
     root.addEventListener('click', (e) => { onClick(e).catch((err) => toast('문제가 생겼어요: ' + err.message, true)); });
     root.addEventListener('input', (e) => { if (e.target.id === 'extra') { S.extra = e.target.value; save(); } });
-    root.addEventListener('change', (e) => { if (e.target.id === 'file' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; fromImage(f).catch((err) => toast('그림을 읽지 못했어요: ' + err.message, true)); } });
+    root.addEventListener('change', (e) => {
+      if (e.target.id === 'file' && e.target.files[0]) { const f = [...e.target.files]; e.target.value = ''; addFiles(f); }
+      else if (e.target.name === 'who') { keepGot(); view.who = e.target.value; reGot(); }
+    });
+    // 우리 창에 놓은 그림은 NovelAI가 가져가지 않게 먼저 받음
+    const pan = root.querySelector('.pan'), over = root.querySelector('.over'), ours = (e) => e.composedPath().includes(pan) && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    for (const t of ['dragenter', 'dragover', 'drop']) window.addEventListener(t, (e) => {
+      const mine = ours(e); over.hidden = !mine || t === 'drop';
+      if (!mine) return;
+      e.preventDefault(); e.stopImmediatePropagation(); e.dataTransfer.dropEffect = 'copy';
+      if (t === 'drop') addFiles(e.dataTransfer.files);
+    }, true);
+    window.addEventListener('dragleave', (e) => { if (!e.relatedTarget || !e.composedPath().includes(pan)) over.hidden = true; }, true);
     // NovelAI 단축키가 입력칸 글자를 가로채지 않게
     for (const t of ['keydown', 'keyup', 'keypress', 'paste', 'copy', 'cut']) host.addEventListener(t, (e) => e.stopPropagation());
     document.body.appendChild(host); render();
