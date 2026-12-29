@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.5.0
+// @version      1.6.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -53,6 +53,12 @@
         neg: 'nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, bad illustration, bad portrait, blurry, fewer details, unfinished, incomplete, moire, aliasing, upscaled, text, logo, watermark, too many watermarks, username, signature, artist name, reference, 2::multiple views, turnaround, variant set, large variant set::, blank page, text-only page, negative space, dated, 1990s (style), oekaki, toon_(style), disorganized colors, mutation, deformed, distorted, disfigured, bad anatomy, bad proportions, bad perspective, bad face, mob face, asymmetrical face, bad eyes, empty eyes, unnatural hair, bad hands, extra digits, fewer digits, bad limbs, extra limbs, 2::lower eyelashes, spiked eyelashes::, 3::beard, mustache::, freckles, photorealistic, 2::artist collaboration::, artist:soranamae, artist:qianben shan, artist:toratora_(toratorayatora), artist:milkpanda, artist:bich_hoan, muted colors, sepia, monochrome' },
     ],
     charList: [
+      { id: 'c-kairen-like', name: '카이런 (닮게)',
+        prompt: 'boy, adult, 1.2::mature male::, male focus, handsome, pale skin, 1.2::dark navy hair::, short hair, 1.2::layered hair, tousled hair, thick hair::, 1.1::parted bangs, asymmetrical bangs, hair between eyes::, 1.2::thick eyebrows, straight eyebrows, low eyebrows::, black eyes, 1.1::narrow eyes, almond eyes::, 0.6::sharp eyes::, 0.4::half-closed eyes::, detailed iris, eye highlights, long straight nose, closed mouth, small mouth, 1.1::defined jawline::, thick neck, broad shoulders, aloof, cool gaze, expressionless, looking at viewer, black military uniform, high collar, open collar, white shirt, silver embroidery, silver frogging, epaulettes',
+        neg: '1girl, feminine, 1.3::shota, young, baby face, bishounen::, 1.3::large eyes, round eyes, solid black eyes, empty eyes, dot eyes::, blunt bangs, bowl cut, neat hair, thin eyebrows, 1.2::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, sanpaku, grey eyes, blue eyes, brown eyes, wide mouth, thick lips, frown, angry, glaring, smile, blush, pointy chin, middle-aged, facial hair, glasses' },
+      { id: 'c-erena-like', name: '에레나 (닮게)',
+        prompt: 'girl, adult, young woman, cute, pale skin, 1.3::brown hair::, 1.3::short hair, chin-length hair, bob cut, inward curled hair::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.3::large eyes, round eyes::, 1.2::brown eyes::, detailed iris, eye highlights, thin eyebrows, small nose, 1.2::bright smile, open mouth::, cheerful, slender, flat chest, looking at viewer, head tilt, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arm behind back',
+        neg: '1.2::boy, male::, child, loli, 1.4::long hair, medium hair, shoulder-length hair, wavy hair::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, 1.2::mature female, narrow eyes, half-closed eyes::, mole, mole under eye, eyeshadow, red eyelids, thick eyelashes, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses' },
       { id: 'c-erena', name: '에레나',
         prompt: 'girl, adult, pretty, pale skin, 1.2::light brown hair::, short hair, bob cut, 1.1::swept bangs, hair between eyes::, floating hair, 1.2::brown eyes::, detailed eyes, eye highlights, thin eyebrows, small nose, 0.8::light smile::, slightly parted lips, slim, looking at viewer, head tilt, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves',
         neg: '1.2::boy, male::, child, loli, 1.3::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, long hair, blue hair, black hair, blue eyes, cleavage, large breasts, dress, skirt, maid, wide mouth, thick lips, teeth, empty eyes, sanpaku, angry, glasses' },
@@ -67,7 +73,7 @@
         neg: '1girl, breasts, feminine, shota, baby face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, blush, middle-aged, facial hair, glasses' },
     ],
   };
-  DEFAULTS.style = 's-airy-a'; DEFAULTS.chars = ['c-erena']; DEFAULTS.rev = 4;
+  DEFAULTS.style = 's-airy-a'; DEFAULTS.chars = ['c-kairen-like']; DEFAULTS.rev = 5;
 
   /* ---------- 저장 ---------- */
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -95,6 +101,11 @@
         put('styles', 's-airy-b', ['base', 'neg']); S.style = put('styles', 's-airy-a', ['base', 'neg']);
         put('charList', 'c-kairen-soft', ['prompt', 'neg']); S.chars = [put('charList', 'c-erena', ['prompt', 'neg'])];
         S.rev = 4;
+      }
+      if (S.rev < 5) {
+        for (const id of ['c-erena-like', 'c-kairen-like']) if (!S.charList.some((x) => x.id === id)) S.charList.unshift(clone(DEFAULTS.charList.find((x) => x.id === id)));
+        if (S.styles.some((x) => x.id === 's-airy-a')) S.style = 's-airy-a';
+        S.chars = ['c-kairen-like']; S.rev = 5;
         localStorage.setItem(KEY, JSON.stringify(S));
       }
     }
