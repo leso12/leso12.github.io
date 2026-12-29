@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.10.0
+// @version      1.11.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -18,7 +18,7 @@
   if (window.__naiPreset) return;
   window.__naiPreset = true;
 
-  const VERSION = '1.10.0', SITE = 'https://leso12.github.io/nai-preset/';
+  const VERSION = '1.11.0', SITE = 'https://leso12.github.io/nai-preset/';
   const KEY = 'naiPreset.v1';
   const GEN = /\/ai\/generate-image(-stream)?(\?|$)/;
   const MODELS = {
@@ -257,12 +257,33 @@
     toast((edited ? '✎ 화면에서 고친 글로 · ' : '✓ ') + [st.name, ...chars.map((c) => c.name)].join(' · ') + (isNew ? '' : ' · i2i') + (refs ? ' · 참조' : ''));
     return out;
   }
+  /* 얼굴 고정: 고른 캐릭터의 기준 그림을 NovelAI 정밀 참조(Character)로 붙임. 켰을 때만, 한 명일 때만 (둘을 넣으면 얼굴이 섞임) */
+  const REF = 'naiPreset.ref.v1';
+  const refs = () => { try { return JSON.parse(localStorage.getItem(REF)) || {}; } catch (e) { return {}; } };
+  const faceOf = () => { const cs = rawChars(); return S.face && cs.length === 1 ? refs()[cs[0].id] || '' : ''; };
+  async function refCanvas(src, w, h) {
+    const b = await createImageBitmap(src), W = w || b.width, H = h || b.height, k = Math.min(W / b.width, H / b.height), c = document.createElement('canvas');
+    c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+    x.drawImage(b, Math.round((W - b.width * k) / 2), Math.round((H - b.height * k) / 2), Math.round(b.width * k), Math.round(b.height * k)); return c;
+  }
+  const dataBlob = (u) => { const t = atob(u.split(',')[1]), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return new Blob([a], { type: 'image/jpeg' }); };
+  async function addFace(req) {
+    const u = faceOf(), p = req.parameters; if (!u) return req;
+    if (!/^nai-diffusion-4-5/.test(req.model)) throw new Blocked('얼굴 고정은 V4.5에서만 돼요. 끄거나 V4.5 작태를 골라 주세요');
+    if (['director_reference_images', 'director_reference_images_cached', 'reference_image_multiple', 'reference_image_multiple_cached'].some((k) => Array.isArray(p[k]) && p[k].length)) throw new Blocked('화면에 넣은 참조 그림이 있어요. 그걸 빼거나 얼굴 고정을 꺼 주세요');
+    let png; try { png = (await refCanvas(dataBlob(u), 1024, 1536)).toDataURL('image/png').split(',')[1]; } catch (e) { throw new Blocked('기준 그림을 읽지 못했어요. 다시 넣어 주세요'); }
+    const lv = S.face === 'soft' ? [0.7, 0.4] : [1, 0];
+    Object.assign(p, { director_reference_images: [png], director_reference_descriptions: [{ caption: { base_caption: 'character', char_captions: [] }, legacy_uc: false }], director_reference_information_extracted: [1], director_reference_strength_values: [lv[0]], director_reference_secondary_strength_values: [lv[1]] });
+    toast('✓ ' + rawChars()[0].name + ' · 얼굴 고정 (+' + 5 * (p.n_samples || 1) + ' Anlas)');
+    return req;
+  }
   async function newBody(body) {
-    if (typeof body === 'string') return JSON.stringify(rewrite(JSON.parse(body)));
+    if (typeof body === 'string') return JSON.stringify(await addFace(rewrite(JSON.parse(body))));
     if (body instanceof FormData) {
       const part = body.get('request');
       if (part === null) throw new Blocked('NovelAI 요청 형식이 바뀐 것 같아요. 프리셋을 끄고 써 주세요.');
       const req = rewrite(JSON.parse(typeof part === 'string' ? part : await part.text()));
+      if (faceOf()) throw new Blocked('이 방식에서는 얼굴 고정을 못 붙여요. 얼굴 고정을 꺼 주세요');
       const next = new FormData();
       for (const [k, v] of body.entries()) {
         if (k === 'request') {
@@ -612,7 +633,7 @@
         const x = { ...clean(o), id: o.id }, oldSig = (q) => { try { const v = JSON.parse(q); return JSON.stringify(v.length > 10 ? v.slice(1) : v); } catch (e) { return q; } }; if (S.synced[o.id] !== undefined) S.synced[o.id] = oldSig(S.synced[o.id]);
         const i = S[k].findIndex((y) => y.id === o.id), g = sig(x);
         if (i < 0) { S[k].unshift(x); added++; }
-        else if (sig(S[k][i]) !== g && (S.synced[o.id] === undefined ? false : S.synced[o.id] === sig(S[k][i]))) { S[k][i] = { ...S[k][i], ...x, thumb: S[k][i].thumb }; added++; }
+        else if (sig(S[k][i]) !== g && (S.synced[o.id] === undefined ? DEFAULTS[k].some((d) => d.id === o.id && sig(d) === sig(S[k][i])) : S.synced[o.id] === sig(S[k][i]))) { S[k][i] = { ...S[k][i], ...x, thumb: S[k][i].thumb }; added++; }
         S.synced[o.id] = i < 0 || sig(S[k][i]) === g ? g : S.synced[o.id];
       }
     }
@@ -623,7 +644,7 @@
 
   /* ---------- 화면 ---------- */
   const touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches), small = () => window.innerWidth <= 640;
-  let root, view = null, open = false, toastTimer;
+  let refFor = '', root, view = null, open = false, toastTimer;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const CSS = `
   :host{all:initial}*{box-sizing:border-box;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -643,6 +664,7 @@
   .th{flex:none;width:44px;height:55px;border-radius:7px;object-fit:cover;background:#2b3060;color:#f3e6a8;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px;text-transform:uppercase}.now .th{width:60px;height:75px}.pick{display:flex;align-items:center;gap:10px}
   .upd{display:block;text-align:center;background:#f3e6a8;color:#1b1d33;font-weight:700;border-radius:10px;padding:12px;margin-bottom:12px;text-decoration:none}.drop{display:block;width:100%;padding:14px 8px;border:2px dashed #6e77b8;background:#191c3a;border-radius:12px;text-align:center}.drop b{display:block;font-size:16px;color:#f3e6a8}.drop span{color:#c5c8e4;font-size:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
   .pose{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.pose button[aria-pressed=true]{border-color:#f3e6a8;background:#2c2d4a}.pose button[aria-pressed=true]::before{content:'✓ ';color:#f3e6a8}
+  .three{grid-template-columns:1fr 1fr 1fr}
   details{border-top:1px solid #2a2f56;margin-top:14px;padding-top:4px}summary{cursor:pointer;padding:10px 0;color:#c5c8e4;font-size:14px}summary:focus-visible{outline:2px solid #f3e6a8}
   .pb{margin:0 0 12px}.pb div{display:flex;align-items:center;justify-content:space-between}.pb b{font-size:13px}.pb button{min-height:32px;padding:4px 10px;font-size:13px}.pb p,.peek{margin:6px 0 0;background:#0c0e20;border-radius:8px;padding:9px 10px;font-size:13px;line-height:1.5;max-height:110px;overflow:auto;overflow-wrap:anywhere;color:#d9dbf0;user-select:text}
   .big{display:flex;gap:14px;align-items:flex-start}.big>div{flex:1;min-width:0}.big .th{width:84px;height:105px;font-size:30px}.sub{display:block;color:#a9add0;font-size:12px;margin-top:6px}
@@ -674,6 +696,12 @@
     return now.map(row).join('') + (mine.length ? `<details ${mine.some(used) || mine.length < 4 ? 'open' : ''}><summary>내가 넣은 것 ${mine.length}</summary>${mine.map(row).join('')}</details>` : '') +
       (past.length ? `<details ${past.some(used) ? 'open' : ''}><summary>예전 것 ${past.length}</summary>${past.map(row).join('')}</details>` : '');
   }
+  function faceBox(cs) {
+    const R = refs(), one = cs.length === 1;
+    return `<h3>얼굴 고정</h3><p class="hint" style="margin-top:-4px">기준 그림의 얼굴로 뽑아요. 켜면 한 장마다 5 Anlas가 더 들어요.${one ? '' : ' 두 명을 고르면 얼굴이 섞여서 붙이지 않아요.'}</p>` +
+      cs.map((c) => `<div class="row"><button class="pick" data-a="ref" data-id="${c.id}">${R[c.id] ? `<img class="th" src="${R[c.id]}" alt="">` : '<i class="th">+</i>'}<div><span>${esc(c.name)} 기준 그림</span><small>${R[c.id] ? '누르면 바꿔요' : '눌러서 넣기'}</small></div></button>${R[c.id] ? `<button data-a="ref-del" data-id="${c.id}" aria-label="${esc(c.name)} 기준 그림 빼기">빼기</button>` : ''}</div>`).join('') +
+      (one && R[cs[0].id] ? `<div class="pose three">${[['', '끄기'], ['soft', '약하게'], ['hard', '강하게']].map(([k, n]) => `<button data-a="face" data-id="${k}" aria-pressed="${(S.face || '') === k}">${n}</button>`).join('')}</div>` : '');
+  }
   function listHtml() {
     const st = curStyle(), cs = curChars();
     return `${newer ? `<a class="upd" href="${SITE}nai-preset.user.js" target="_blank" rel="noopener">새 버전 ${esc(newer)} 업데이트</a>` : ''}
@@ -685,11 +713,12 @@
     ${st ? `<details><summary>프롬프트 보기·복사</summary>${block('기본 프롬프트', fullBase())}${block('원치 않는 콘텐츠', st.neg)}${cs.map((c) => block(esc(c.name), c.prompt) + block(esc(c.name) + ' 원치 않는 콘텐츠', c.neg)).join('')}</details>` : ''}
         <h3>작태</h3>${groups(S.styles, (x) => x.id === S.style, styleRow)}
     <h3>캐릭터</h3><p class="hint" style="margin-top:-4px">누르면 그 캐릭터로 바뀌어요. 둘을 같이 그리려면 '+ 같이'를 누르세요.</p>${groups(S.charList, (x) => S.chars.includes(x.id), charRow)}
+    ${cs.length ? faceBox(cs) : ''}
     ${pose() ? `<h3>투샷 포즈</h3><p class="hint" style="margin-top:-4px">가로 화면과 투샷용 짧은 프롬프트로 자동으로 바뀌어요. 먼저 고른 사람이 왼쪽에 서요.</p><div class="pose">${Object.entries(POSES).map(([k, o]) => `<button data-a="pose" data-id="${k}" aria-pressed="${pose() === o}">${o.name}</button>`).join('')}</div>` : ''}
     <div class="two"><button data-a="new-char">캐릭터 직접 쓰기</button><button data-a="new-style">작태 직접 쓰기</button></div>
     <h3>더할 태그</h3><input id="extra" aria-label="더할 태그" value="${esc(S.extra)}" placeholder="배경, 포즈 등. 예: sitting, library">
     <details><summary>백업하고 옮기기</summary><p class="hint">전체를 복사해서 다른 기기의 '복사한 글 넣기'로 넣으면 그대로 옮겨져요.</p><button data-a="copy">전체 복사하기</button></details>
-    <input type="file" accept="image/png,image/webp" id="file" multiple hidden>`;
+    <input type="file" accept="image/png,image/webp" id="file" multiple hidden><input type="file" accept="image/*" id="reffile" hidden>`;
   }
   const area = (id, label, v) => `<label for="${id}">${label}</label><textarea id="${id}">${esc(v)}</textarea>`;
   const field = (id, label, v, extra) => `<div><label for="${id}">${label}</label><input id="${id}" value="${esc(v ?? '')}" inputmode="decimal" ${extra || ''}></div>`;
@@ -737,6 +766,9 @@
     else if (a === 'clip') { let t = ''; try { t = await navigator.clipboard.readText(); } catch (err) { /* 권한 없음 */ } if (t.trim()) return fromText(t); view = { edit: 'paste' }; render(); toast('칸을 길게 눌러 붙여넣으세요'); return; }
     else if (a === 'paste') view = { edit: 'paste' };
     else if (a === 'paste-ok') return fromText(val('txt'));
+    else if (a === 'ref') { refFor = id; root.getElementById('reffile').click(); return; }
+    else if (a === 'ref-del') { const R = refs(); delete R[id]; localStorage.setItem(REF, JSON.stringify(R)); render(); return; }
+    else if (a === 'face') { S.face = id; save(); render(); toast(id ? '얼굴 고정 켬 · 장당 +5 Anlas' : '얼굴 고정 끔'); return; }
     else if (a === 'img') return root.getElementById('file').click();
     else if (a === 'copy') { const t = JSON.stringify({ styles: S.styles.map(({ thumb: _, ...x }) => x), charList: S.charList }); try { await navigator.clipboard.writeText(t); toast('복사했어요.'); } catch (err) { window.prompt('아래 글을 복사해 주세요.', t); } return; }
     else if (a === 'save-style') {
@@ -757,6 +789,9 @@
     root.addEventListener('click', (e) => { onClick(e).catch((err) => toast('문제가 생겼어요: ' + err.message, true)); });
     root.addEventListener('input', (e) => { if (e.target.id === 'extra') { S.extra = e.target.value; save(); } });
     root.addEventListener('change', (e) => {
+      if (e.target.id === 'reffile' && e.target.files[0]) { const f = e.target.files[0], id = refFor; e.target.value = ''; (async () => {
+        try { const R = refs(); R[id] = (await refCanvas(f, 832, 1216)).toDataURL('image/jpeg', 0.92); localStorage.setItem(REF, JSON.stringify(R)); render(); toast('기준 그림을 넣었어요'); } catch (x) { toast('그림을 넣지 못했어요', true); }
+      })(); return; }
       if (e.target.id === 'file' && e.target.files[0]) { const f = [...e.target.files]; e.target.value = ''; addFiles(f); }
     });
     // 우리 창에 놓은 그림은 NovelAI가 가져가지 않게 먼저 받음
