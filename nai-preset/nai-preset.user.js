@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.14.0
+// @version      1.15.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -18,7 +18,7 @@
   if (window.__naiPreset) return;
   window.__naiPreset = true;
 
-  const VERSION = '1.14.0', SITE = 'https://leso12.github.io/nai-preset/';
+  const VERSION = '1.15.0', SITE = 'https://leso12.github.io/nai-preset/';
   const KEY = 'naiPreset.v1';
   const GEN = /\/ai\/generate-image(-stream)?(\?|$)/;
   const MODELS = {
@@ -193,6 +193,7 @@
   };
   /* 투샷용 짧은 글: V4.5는 기본+캐릭터를 합쳐 512토큰까지만 읽음 */
   DEFAULTS.duo = {
+    'c-erena-bun': { p: "girl, 1.3::adult woman in her mid 20s::, slender, lovely face, pale skin, 1.3::brown hair::, 1.6::short bob cut, jaw-length hair::, 1.2::straight hair, rounded silhouette::, 1.4::side part, side-parted wispy bangs::, 1.5::round eyes, doe eyes, tareme::, 1.3::big round irises::, eye highlights, 1.4::brown eyes::, small cute nose, 1.3::cheerful bright smile::, light blush, looking at viewer, 1.4::pure white dress::, lace trim, short sleeves, modest neckline", n: "boy, 1.4::child, loli, childlike proportions::, tall, muscular, blue hair, black hair, 1.4::black eyes, red eyes::, two-tone hair, 1.5::long hair, medium hair::, 1.4::curly hair, curled ends, wavy hair::, animal ears, 1.4::blunt bangs::, 1.5::tsurime, cat eyes, narrow eyes, winged eyeliner::, half-closed eyes, 1.3::wide-eyed, surprised, small irises::, 1.3::cleavage, see-through, underwear, short dress::, black dress, suit, military uniform, epaulettes, gloves" },
     's-mix-22': { p: "1boy, 1girl, 0.1::artist:tobo_katsuo::, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, -5::unfinished::, year 2024, year 2025, -3::multiple views::, plain white background, upper body, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text", n: "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls", r: 0.6 },
     's-mix-23': { p: "1boy, 1girl, 0.1::artist:tobo_katsuo::, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, -5::unfinished::, year 2024, year 2025, -3::multiple views::, plain white background, upper body, 1.1::pale color, soft cel shading::, peach shadows, light blush, soft lighting, high key, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text", n: "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls", r: 0.3 },
     's-mix-20': { p: "1boy, 1girl, 0.9::artist:lentain::, 0.6::artist:sqloveraven::, 0.6::artist:suzumi (ccroquette)::, 0.4::artist:kurumi (recycllamo)::, -3::artist collaboration::, year 2024, year 2025, upper body, white background, simple background, 1.1::colored lineart, clean lineart::, light blush, soft lighting, detailed eyes, detailed hair, best quality, very aesthetic, highly detailed, masterpiece, no text", n: "1.3::realistic, photorealistic, 3d, thick paint::, 1.2::black outlines, hatching (texture)::, nsfw, lowres, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry, multiple boys, multiple girls", r: 0.2 },
@@ -270,21 +271,25 @@
   }
   const rawStyle = () => S.styles.find((s) => s.id === S.style) || null;
   const short = (x) => { const d = (S.duoNet || DEFAULTS.duo)[x.id]; if (!d) return null; const o = [...DEFAULTS.styles, ...DEFAULTS.charList].find((y) => y.id === x.id), g = sig(x); return (S.synced || {})[x.id] === g || (o && sig(o) === g) ? d : null; }; // 직접 고친 항목은 고친 글 그대로
-  const curStyle = () => { const st = rawStyle(); if (!st || !pose()) return st; const d = short(st), tall = st.height > st.width && !/cowboy shot/.test(st.base); return { ...st, ...(d ? { base: d.p, neg: d.n, rescale: Number.isFinite(d.r) && d.r >= 0 && d.r <= 1 ? d.r : st.rescale } : {}), width: tall ? st.height : st.width, height: tall ? st.width : st.height }; };
+  const curStyle = () => { const st = rawStyle(); if (!st || !pose()) return st; const d = short(st), up = pose().tall, tall = up ? st.width > st.height : st.height > st.width && !/cowboy shot/.test(st.base); return { ...st, ...(d ? { base: d.p, neg: d.n, rescale: Number.isFinite(d.r) && d.r >= 0 && d.r <= 1 ? d.r : st.rescale } : {}), width: tall ? st.height : st.width, height: tall ? st.width : st.height }; };
   /* 투샷 포즈: 남녀 둘을 골랐을 때만. 맞지 않는 태그(정면, 뒷짐 등)는 빼고 넣음 */
   const FRONT = ['straight-on', 'facing viewer', 'looking at viewer'], SIDE = ['three-quarter view', 'from side', 'profile', 'looking away', 'head tilt', 'leaning'];
+  const TRIM = ['black trousers', 'fitted uniform', 'pectorals', 'eyelashes', 'sharp defined facial features', 'filling the frame', 'blurry background', 'detailed line']; // 안는 자세는 문구가 길어서 뒤가 잘리지 않게 덜 중요한 것부터 뺌
   const POSES = {
     side: { name: '나란히', base: 'couple, side by side' },
     arm: { name: '어깨 감싸기', base: 'couple, arm around shoulder', boy: 'source#arm around shoulder', girl: 'target#arm around shoulder', drop: ['arms behind back'], dropN: ['leaning', 'head tilt'] },
     hands: { name: '손잡기', base: 'couple, side by side, holding hands', boy: 'mutual#holding hands', girl: 'mutual#holding hands', drop: ['arms behind back'] },
     face: { name: '마주 보기', base: 'couple, facing another, eye contact', boy: 'mutual#looking at another', girl: 'mutual#looking at another', drop: FRONT, dropN: SIDE, dropB: FRONT },
+    back: { name: '백허그', tall: true, at: { boy: { x: 0.5, y: 0.3 }, girl: { x: 0.5, y: 0.5 } }, base: 'couple, hug from behind, upper body', boy: '1.3::source#hug from behind::, standing behind her, arms wrapped around her shoulders, face next to her head, looking down at her', girl: '1.3::target#hug from behind::, back against his chest, hands on his arms', drop: [...TRIM, 'hands clasped in front', 'arms behind back'], dropN: ['leaning'], dropB: [...TRIM, 'cowboy shot', 'thighs up', 'standing close together'] },
+    lift: { name: '한 팔로 안아 들기', tall: true, at: { boy: { x: 0.5, y: 0.5 }, girl: { x: 0.5, y: 0.3 } }, base: 'couple, carrying, faces close together', boy: '1.3::source#carrying, lifting her up with one arm::, her weight on his forearm, other arm at his side, looking at another', girl: '1.3::target#carrying, sitting on his forearm::, 1.3::arms around his neck::, feet off the ground, looking at another', drop: [...TRIM, 'hands clasped in front', 'arms behind back', ...FRONT], dropN: ['leaning', ...SIDE], dropB: [...TRIM, 'standing close together', ...FRONT] },
+    neck: { name: '한 팔로 허리 안기', at: { boy: { x: 0.3, y: 0.5 }, girl: { x: 0.7, y: 0.5 } }, base: 'couple, hug, facing another, eye contact', boy: '1.3::source#one arm around her waist::, other arm at his side, looking down at another', girl: '1.3::arms around his neck::, leaning on his chest, looking up at another', drop: [...TRIM, 'hands clasped in front', 'arms behind back', ...FRONT], dropN: ['leaning', ...SIDE], dropB: [...TRIM, ...FRONT] },
   };
   const dropTags = (t, list) => (list || []).reduce((x, k) => x.replace(new RegExp('(^|,|::)\\s*' + k + '\\s*(?=,|::|$)', 'gi'), (m, a) => (a === ',' ? '' : a)), t)
     .replace(/-?\d[\d.]*::\s*::/g, '').replace(/(\d::)\s*,\s*/g, '$1').replace(/(,\s*){2,}/g, ', ').replace(/^[\s,]+|[\s,]+$/g, '');
   const rawChars = () => S.chars.map((id) => S.charList.find((c) => c.id === id)).filter(Boolean);
   const pose = () => { const g = rawChars().map((c) => gender(c.prompt)); return g.length === 2 && g.includes('boy') && g.includes('girl') ? POSES[S.pose] || POSES.side : null; };
   const curChars = () => { const o = pose(); return rawChars().map((c) => { if (!o) return c; const d = short(c); if (d) c = { ...c, prompt: d.p, neg: d.n }; const add = o[gender(c.prompt)]; return { ...c, prompt: [dropTags(c.prompt, o.drop), add].filter(Boolean).join(', '), neg: dropTags(c.neg, o.dropN) }; }); };
-  const spot = (i, n) => ({ x: n === 2 ? (i ? 0.7 : 0.3) : 0.5, y: 0.5 });
+  const spot = (i, n) => { const o = n === 2 && pose(), c = o && o.at && rawChars()[i]; return c ? { ...o.at[gender(c.prompt)] } : { x: n === 2 ? (i ? 0.7 : 0.3) : 0.5, y: 0.5 }; };
 
   const gender = (t) => (/(^|,|\s)(1?girl|female)\b/i.test(t) ? 'girl' : /(^|,|\s)(1?boy|male)\b/i.test(t) ? 'boy' : '');
   /* 고른 캐릭터에 맞춰 1boy/1girl/solo를 맞춘 기본 프롬프트 */

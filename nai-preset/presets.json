@@ -1,6 +1,6 @@
 {
- "version": "1.14.0",
- "news": 43,
+ "version": "1.15.0",
+ "news": 44,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -967,6 +967,10 @@
   }
  ],
  "duo": {
+  "c-erena-bun": {
+   "p": "girl, 1.3::adult woman in her mid 20s::, slender, lovely face, pale skin, 1.3::brown hair::, 1.6::short bob cut, jaw-length hair::, 1.2::straight hair, rounded silhouette::, 1.4::side part, side-parted wispy bangs::, 1.5::round eyes, doe eyes, tareme::, 1.3::big round irises::, eye highlights, 1.4::brown eyes::, small cute nose, 1.3::cheerful bright smile::, light blush, looking at viewer, 1.4::pure white dress::, lace trim, short sleeves, modest neckline",
+   "n": "boy, 1.4::child, loli, childlike proportions::, tall, muscular, blue hair, black hair, 1.4::black eyes, red eyes::, two-tone hair, 1.5::long hair, medium hair::, 1.4::curly hair, curled ends, wavy hair::, animal ears, 1.4::blunt bangs::, 1.5::tsurime, cat eyes, narrow eyes, winged eyeliner::, half-closed eyes, 1.3::wide-eyed, surprised, small irises::, 1.3::cleavage, see-through, underwear, short dress::, black dress, suit, military uniform, epaulettes, gloves"
+  },
   "s-mix-22": {
    "p": "1boy, 1girl, 0.1::artist:tobo_katsuo::, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, -5::unfinished::, year 2024, year 2025, -3::multiple views::, plain white background, upper body, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text",
    "n": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls",
