@@ -37,6 +37,10 @@ details{border:1px solid #343a66;border-radius:10px;padding:0 16px;margin:0 0 8p
 <h2>3. NovelAI에서 확인</h2>
 <p>열려 있던 NovelAI는 새로고침하세요. 화면 오른쪽에 <b>프리셋</b> 버튼이 보이면 성공이에요.</p>
 <a class="btn" href="https://novelai.net/image" target="_blank" rel="noopener">NovelAI 열기</a>
+<h2 id="bookmark">PC에서 템퍼몽키가 안 될 때</h2>
+<p>아래 버튼을 <b>북마크바로 끌어다 놓으세요</b>. 북마크바가 안 보이면 Ctrl+Shift+B를 누르면 나와요. 그다음 NovelAI 그림 화면에서 그 북마크를 누르면 프리셋 버튼이 떠요. NovelAI를 새로고침할 때마다 한 번씩 눌러 주세요.</p>
+<a class="btn go" id="bm" draggable="true" href="javascript:(()=>{if(location.hostname!=='novelai.net'){alert('NovelAI 화면에서 눌러 주세요');return}if(window.__naiPreset){alert('이미 켜져 있어요. 화면 오른쪽의 프리셋 버튼을 보세요');return}const s=document.createElement('script');s.src='https://leso12.github.io/nai-preset/nai-preset.user.js?'+Date.now();s.onerror=()=>alert('프리셋을 불러오지 못했어요. 인터넷이나 회사 차단을 확인해 주세요');document.head.append(s)})()">프리셋 켜기</a>
+<script>document.getElementById('bm').addEventListener('click',function(e){e.preventDefault();alert('누르지 말고 북마크바로 끌어다 놓으세요')})</script>
 <h2>쓰는 법</h2>
 <p>프리셋 창에서 <b>그림 넣기</b>로 NovelAI 그림 원본을 고르면 그 작태가 바로 적용돼요. 그다음 NovelAI에서 생성만 누르면 돼요.</p>
 <p>Claude 답변은 통째로 복사한 뒤 <b>글 넣기</b>를 누르세요. 새 작태와 캐릭터는 NovelAI를 새로고침하면 저절로 들어와요.</p>
