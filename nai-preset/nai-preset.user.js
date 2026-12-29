@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.8.0
+// @version      1.9.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -18,7 +18,7 @@
   if (window.__naiPreset) return;
   window.__naiPreset = true;
 
-  const VERSION = '1.8.0', SITE = 'https://leso12.github.io/nai-preset/';
+  const VERSION = '1.9.0', SITE = 'https://leso12.github.io/nai-preset/';
   const KEY = 'naiPreset.v1';
   const GEN = /\/ai\/generate-image(-stream)?(\?|$)/;
   const MODELS = {
@@ -36,45 +36,45 @@
   const DEFAULTS = {
     on: false, style: 's-bannri', chars: ['c-kairen'], extra: '',
     styles: [
-      { id: 's-airy-a', name: 'A 추혜연 맑게', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
+      { id: 's-airy-a', name: '추혜연 맑게 (최신)', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
-      { id: 's-airy-b', name: 'B 섞은 작태 맑게', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
+      { id: 's-airy-b', name: '섞은 작태 맑게 (최신)', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
-      { id: 's-choo', name: 'choo_hye_yeon', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
+      { id: 's-choo', name: '옛날 · 추혜연 진하게', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, artist:choo_hye_yeon, year 2024, year 2025, plain white background, straight-on, portrait, best quality, perfect anatomy, detailed line, detailed hair' + Q45,
         neg: UC45 + 'low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry' },
-      { id: 's-bannri', name: 'bannri·bloodybeni', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
+      { id: 's-bannri', name: '옛날 · bannri·bloodybeni', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, 0.1::artist:tobo_katsuo::, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni, ::, solo artist, -5::artist collaboration::, -5::unfinished::, year 2024, year 2025, -3::multiple views::, -1::head framed out, hair framed out,::, plain white background, portrait, best quality, perfect anatomy, detailed line, detailed hair' + Q45,
         neg: UC45 + 'low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry' },
-      { id: 's-badnick', name: 'badnick69·nishikujic', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5.5, rescale: 0.16, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
+      { id: 's-badnick', name: '옛날 · badnick69·nishikujic', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5.5, rescale: 0.16, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, masterpiece, best quality, artist:badnick69_(camchi), artist:nishikujic, year 2025, artist:ratatatat74, white background, simple background, artist:zhibuji loom, artist:ugonba (howatoro), year 2024, artist:rehu_(astd5787), upper body, looking at viewer',
         neg: 'text, logo, watermark, too many watermarks, blank page, text-only page, reference, username, signature, artist:xinzoruo, artist:milkpanda, artist collaboration, variant set, large variant set, 4koma, 2koma, toon (style), oekaki, chibi, turnaround, film grain, monochrome, dithering, halftone, screentones, dated, old, 1990s (style), mutation, deformed, distorted, disfigured, artistic error, distorted anatomy, anatomical structure error, asymmetrical face, unnatural hair, bad eyes, cloudy eyes, blank eyes, pointy ears, bad proportions, bad limb, bad hands, extra hands, bad hand structure, extra digits, fewer digits, bad legs, extra legs, amputee, distorted composition, bad perspective, multiple views, negative space, animation error, chromatic aberration, disorganized colors, scan artifacts, jpeg artifacts, vertical lines, vertical banding, worst quality, bad quality, lowres, blurry, upscaled, fewer details, unfinished, incomplete, amateur, cheesy, unsatisfactory, inadequate, deficient, subpar, poor, displeasing, very displeasing, bad illustration, bad portrait' },
-      { id: 's-suzumi', name: 'suzumi·mgmg (zip)', model: 'nai-diffusion-5-full', steps: 28, scale: 5, rescale: 0.16, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
+      { id: 's-suzumi', name: '옛날 · suzumi·mgmg', model: 'nai-diffusion-5-full', steps: 28, scale: 5, rescale: 0.16, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: 'high complexity, 1.2::Masterpiece, best quality, amazing quality, highres, high quality, highly detailed, very aesthetic, 4k, detailed clothes, detailed face, detailed eyes::, 0.37::artist:gogalking ::, 0.3::artist:pigeon666 ::, 0.3::artist:raimei_naru::, 0.7::artist:mgmg_1012 ::, 0.8::artist:suzumi (ccroquette)::, 0.6::artist:soybean_(hisoybean)::, year 2024, year 2025, year 2026, 1boy, solo, solo focus, upper body, looking at viewer, white background, perfect anatomy, defined body, 0.3::hatching (texture)::, 2::high_contrast::, -2::blurry::, -2::unfinished::',
         neg: 'nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, bad illustration, bad portrait, blurry, fewer details, unfinished, incomplete, moire, aliasing, upscaled, text, logo, watermark, too many watermarks, username, signature, artist name, reference, 2::multiple views, turnaround, variant set, large variant set::, blank page, text-only page, negative space, dated, 1990s (style), oekaki, toon_(style), disorganized colors, mutation, deformed, distorted, disfigured, bad anatomy, bad proportions, bad perspective, bad face, mob face, asymmetrical face, bad eyes, empty eyes, unnatural hair, bad hands, extra digits, fewer digits, bad limbs, extra limbs, 2::lower eyelashes, spiked eyelashes::, 3::beard, mustache::, freckles, photorealistic, 2::artist collaboration::, artist:soranamae, artist:qianben shan, artist:toratora_(toratorayatora), artist:milkpanda, artist:bich_hoan, muted colors, sepia, monochrome' },
     ],
     charList: [
-      { id: 'c-kairen-like', name: '카이런 (닮게)',
+      { id: 'c-kairen-like', name: '카이런 (최신)',
         prompt: 'boy, adult, 1.2::mature male::, male focus, handsome, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.2::dark navy hair::, short hair, 1.2::layered hair, tousled hair, thick hair::, 1.1::parted bangs, asymmetrical bangs::, 1.2::thick eyebrows, straight eyebrows, low eyebrows::, 1.3::black eyes, dark irises::, 1.1::beautiful detailed eyes, detailed iris, eye highlights::, almond eyes, 0.6::sharp eyes::, long straight nose, closed mouth, small mouth, 1.1::defined jawline::, thick neck, broad shoulders, aloof, cool gaze, expressionless, black military uniform, high collar, open collar, white shirt, silver embroidery, silver frogging, epaulettes',
         neg: '1girl, feminine, 1.4::white pupils, ringed eyes, bright pupils, small pupils, pinpoint pupils, light-colored eyes, grey eyes, uneven eyes, cross-eyed::, 1.3::empty eyes, dull eyes, dot eyes::, three-quarter view, from side, profile, looking away, head tilt, close-up, half-closed eyes, sleepy, hair over eyes, hair over one eye, 1.3::shota, young, baby face, bishounen::, round eyes, blunt bangs, bowl cut, neat hair, thin eyebrows, 1.2::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, sanpaku, blue eyes, brown eyes, mole, mole under eye, earrings, piercing, nostrils, wide mouth, thick lips, frown, angry, glaring, smile, blush, pointy chin, middle-aged, facial hair, glasses' },
-      { id: 'c-erena-like', name: '에레나 (닮게)',
+      { id: 'c-erena-like', name: '에레나 (최신)',
         prompt: 'girl, adult, young woman, 1.3::beautiful, pretty face, elegant::, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.3::brown hair::, 1.3::short hair, chin-length hair, bob cut, inward curled hair::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.3::round eyes, large eyes::, 1.2::beautiful detailed eyes, detailed iris, eye highlights::, 0.4::tareme::, 1.2::brown eyes::, eyelashes, thin eyebrows, small nose, 1.1::smile::, 0.8::open mouth::, soft expression, slender, flat chest, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arms behind back',
         neg: '1.2::boy, male::, child, loli, 1.2::droopy eyes, half-closed eyes, sleepy, narrow eyes::, 1.2::tsurime, cat eyes, winged eyeliner::, three-quarter view, from side, profile, looking away, head tilt, leaning, cowboy shot, close-up, 1.4::long hair, medium hair, shoulder-length hair, wavy hair::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, uneven eyes, 1.3::mole, mole under eye, mole under mouth::, eyeshadow, red eyelids, heavy blush, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses' },
-      { id: 'c-erena', name: '에레나',
+      { id: 'c-erena', name: '옛날 · 에레나',
         prompt: 'girl, adult, pretty, pale skin, 1.2::light brown hair::, short hair, bob cut, 1.1::swept bangs, hair between eyes::, floating hair, 1.2::brown eyes::, detailed eyes, eye highlights, thin eyebrows, small nose, 0.8::light smile::, slightly parted lips, slim, looking at viewer, head tilt, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves',
         neg: '1.2::boy, male::, child, loli, 1.3::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, long hair, blue hair, black hair, blue eyes, cleavage, large breasts, dress, skirt, maid, wide mouth, thick lips, teeth, empty eyes, sanpaku, angry, glasses' },
-      { id: 'c-kairen-soft', name: '카이런 (맑게)',
+      { id: 'c-kairen-soft', name: '옛날 · 카이런 맑게',
         prompt: 'boy, adult, mature male, male focus, handsome, pale skin, dark navy hair, short hair, 1.1::parted bangs, hair between eyes, messy hair::, thin straight eyebrows, 1.2::black eyes::, long eyes, 0.5::sharp eyes, half-closed eyes::, eye highlights, straight nose, 0.8::slightly parted lips::, thin lips, slim jaw, broad shoulders, languid, cool gaze, looking at viewer, head tilt, black military uniform, open collar, white shirt, collarbone, silver embroidery, silver frogging, hand on own collar',
         neg: '1girl, breasts, feminine, shota, baby face, 1.3::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, 1.2::wide mouth, thick lips, frown, teeth::, shadow on face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, middle-aged, facial hair, glasses' },
-      { id: 'c-kairen', name: '카이런',
+      { id: 'c-kairen', name: '옛날 · 카이런',
         prompt: 'boy, adult, 1.1::mature male, aged up::, 1.3::handsome::, dark navy hair, short hair, 1.2::parted bangs, swept bangs::, 1.1::straight eyebrows::, -1::v-shaped eyebrows::, 1.5::black eyes::, 1.3::large irises::, 1.2::detailed eyes, eye highlights::, long eyes, eyelashes, 0.4::half-closed eyes::, straight nose, defined jawline, broad shoulders, calm, expressionless, closed mouth, looking at viewer, black military uniform, high collar, silver embroidery, silver frogging, epaulettes',
         neg: '1.4::small pupils, small irises, sanpaku::, 1.4::green eyes, grey eyes, light-colored eyes, blue eyes, purple eyes::, 1.2::glaring, angry, furrowed brow::, 1.2::shota, young, teenage, baby face::, 1.2::pointy chin, narrow face, thin neck, narrow shoulders::, blunt bangs, blush, empty eyes, small eyes, round eyes, thin eyebrows, smile, middle-aged, wrinkled skin, glasses' },
-      { id: 'c-kairen-light', name: '카이런 (가볍게)',
+      { id: 'c-kairen-light', name: '옛날 · 카이런 가볍게',
         prompt: 'boy, adult, mature male, male focus, handsome, dark navy hair, short hair, parted bangs, swept bangs, straight eyebrows, 1.2::black eyes::, detailed eyes, eye highlights, eyelashes, straight nose, defined jawline, broad shoulders, cool gaze, expressionless, closed mouth, black military uniform, high collar, silver embroidery, silver frogging, epaulettes',
         neg: '1girl, breasts, feminine, shota, baby face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, blush, middle-aged, facial hair, glasses' },
     ],
   };
-  DEFAULTS.style = 's-airy-a'; DEFAULTS.chars = ['c-kairen-like']; DEFAULTS.rev = 6;
+  DEFAULTS.style = 's-airy-a'; DEFAULTS.chars = ['c-kairen-like']; DEFAULTS.rev = 7;
 
   /* ---------- 저장 ---------- */
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -113,6 +113,10 @@
         for (const x of S.charList) if (len[x.id] && x.prompt.length === len[x.id][0] && x.neg.length === len[x.id][1]) { const d = DEFAULTS.charList.find((y) => y.id === x.id); x.prompt = d.prompt; x.neg = d.neg; }
         for (const x of S.styles) if (/^s-airy-[ab]$/.test(x.id)) x.base = x.base.replace('upper body, three-quarter view, ', 'upper body, ');
         S.synced = {}; S.rev = 6;
+      }
+      if (S.rev < 7) {
+        for (const k of ['styles', 'charList']) for (const x of S[k]) { const d = DEFAULTS[k].find((y) => y.id === x.id); if (d) { x.name = d.name; } }
+        S.rev = 7;
         localStorage.setItem(KEY, JSON.stringify(S));
       }
     }
@@ -529,7 +533,7 @@
       if (!o || typeof o !== 'object') continue;
       if (o.type === 'style' && o.base) {
         const x = cleanStyle(o), old = S.styles.find((y) => same(x, y, ['base', 'neg', 'model', 'scale', 'rescale', 'steps', 'seed', 'width', 'height']));
-        if (!old) { x.name = freeName(S.styles, x.name); S.styles.push(x); }
+        if (!old) { x.name = freeName(S.styles, x.name); S.styles.unshift(x); }
         if (!first) { first = old || x; names.push(first.name); } a++;
       } else if (o.type === 'char' && o.prompt) {
         const x = cleanChar(o), old = S.charList.find((y) => same(x, y, ['prompt', 'neg']));
@@ -551,7 +555,7 @@
   /* ---------- 작태·캐릭터 자동 업데이트: 글자 데이터만 받음 ---------- */
   let newer = '', news = null, lastPull = 0;
   const later = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
-  const sig = (x) => JSON.stringify(['name', 'model', 'steps', 'scale', 'rescale', 'seed', 'width', 'height', 'base', 'prompt', 'neg'].map((k) => x[k] ?? null));
+  const sig = (x) => JSON.stringify(['model', 'steps', 'scale', 'rescale', 'seed', 'width', 'height', 'base', 'prompt', 'neg'].map((k) => x[k] ?? null));
   function useNews() {
     if (!news) return; const p = news; news = null;
     if (p.style && S.styles.some((x) => x.id === p.style)) S.style = p.style;
@@ -567,7 +571,8 @@
     for (const [k, clean, re] of [['styles', cleanStyle, /^s-[\w-]{1,40}$/], ['charList', cleanChar, /^c-[\w-]{1,40}$/]]) {
       for (const o of [...(Array.isArray(j[k]) ? j[k] : [])].reverse()) {
         if (!o || !re.test(o.id || '') || removed.includes(o.id)) continue;
-        const x = { ...clean(o), id: o.id }, i = S[k].findIndex((y) => y.id === o.id), g = sig(x);
+        const x = { ...clean(o), id: o.id }, oldSig = (q) => { try { const v = JSON.parse(q); return JSON.stringify(v.length > 10 ? v.slice(1) : v); } catch (e) { return q; } }; if (S.synced[o.id] !== undefined) S.synced[o.id] = oldSig(S.synced[o.id]);
+        const i = S[k].findIndex((y) => y.id === o.id), g = sig(x);
         if (i < 0) { S[k].unshift(x); added++; }
         else if (sig(S[k][i]) !== g && (S.synced[o.id] === undefined ? false : S.synced[o.id] === sig(S[k][i]))) { S[k][i] = { ...S[k][i], ...x, thumb: S[k][i].thumb }; added++; }
         S.synced[o.id] = i < 0 || sig(S[k][i]) === g ? g : S.synced[o.id];
@@ -620,6 +625,16 @@
   const thumb = (s) => (s && s.thumb ? `<img class="th" src="${s.thumb}" alt="">` : `<i class="th">${esc(((s && s.name) || '?').trim().slice(0, 1))}</i>`);
   const setLine = (s) => `${MODELS[s.model]} · G${s.scale} · R${s.rescale} · ${s.width}×${s.height}${s.seed !== null ? ' · 시드 고정' : ''}`;
   const block = (t, v) => (v ? `<div class="pb"><div><b>${t}</b><button data-a="cp">복사</button></div><p>${esc(v)}</p></div>` : '');
+  const styleRow = (s) => `<div class="row"><button class="pick ${s.id === S.style ? 'on' : ''}" aria-pressed="${s.id === S.style}" data-a="style" data-id="${s.id}">${thumb(s)}<div><span>${esc(s.name)}</span><small>${MODELS[s.model]} · G${s.scale} · R${s.rescale}</small></div></button><button data-a="edit-style" data-id="${s.id}" aria-label="${esc(s.name)} 수정">수정</button></div>`;
+  const charRow = (c) => { const on = S.chars.includes(c.id); return `<div class="row"><button class="pick ${on ? 'on' : ''}" aria-pressed="${on}" data-a="char" data-id="${c.id}"><div><span>${esc(c.name)}</span></div></button>${S.chars.length && !on ? `<button data-a="char-add" data-id="${c.id}" aria-label="${esc(c.name)} 같이 그리기">+ 같이</button>` : S.chars.length > 1 ? `<button data-a="char-del" data-id="${c.id}" aria-label="${esc(c.name)} 빼기">빼기</button>` : ''}<button data-a="edit-char" data-id="${c.id}" aria-label="${esc(c.name)} 수정">수정</button></div>`; };
+  /* 최신 / 내가 넣은 것 / 예전 것(접힘) */
+  const given = new Set([...DEFAULTS.styles, ...DEFAULTS.charList].map((x) => x.id));
+  function groups(list, used, row) {
+    const old = (x) => /^옛날/.test(x.name), ours = (x) => given.has(x.id) || (S.synced || {})[x.id] !== undefined;
+    const now = list.filter((x) => !old(x) && ours(x)), mine = list.filter((x) => !old(x) && !ours(x)), past = list.filter(old);
+    return now.map(row).join('') + (mine.length ? `<details ${mine.some(used) || mine.length < 4 ? 'open' : ''}><summary>내가 넣은 것 ${mine.length}</summary>${mine.map(row).join('')}</details>` : '') +
+      (past.length ? `<details ${past.some(used) ? 'open' : ''}><summary>예전 것 ${past.length}</summary>${past.map(row).join('')}</details>` : '');
+  }
   function listHtml() {
     const st = curStyle(), cs = curChars();
     return `${newer ? `<a class="upd" href="${SITE}nai-preset.user.js" target="_blank" rel="noopener">새 버전 ${esc(newer)} 업데이트</a>` : ''}
@@ -629,8 +644,8 @@
     <p class="hint">${S.on ? '고르면 NovelAI 칸에 바로 채워져요. 화면에서 고쳐 써도 돼요.' : '지금은 꺼져 있어서 NovelAI 화면에 적힌 대로 생성돼요.'}</p>
     ${st ? `<div class="two"><button data-a="fill">다시 채우기</button><button data-a="png">프롬 담긴 그림 저장</button></div>` : ''}
     ${st ? `<details><summary>프롬프트 보기·복사</summary>${block('기본 프롬프트', fullBase())}${block('원치 않는 콘텐츠', st.neg)}${cs.map((c) => block(esc(c.name), c.prompt) + block(esc(c.name) + ' 원치 않는 콘텐츠', c.neg)).join('')}</details>` : ''}
-        <h3>작태 ${S.styles.length}</h3>${S.styles.map((s) => `<div class="row"><button class="pick ${s.id === S.style ? 'on' : ''}" aria-pressed="${s.id === S.style}" data-a="style" data-id="${s.id}">${thumb(s)}<div><span>${esc(s.name)}</span><small>${MODELS[s.model]} · G${s.scale} · R${s.rescale}</small></div></button><button data-a="edit-style" data-id="${s.id}" aria-label="${esc(s.name)} 수정">수정</button></div>`).join('')}
-    <h3>캐릭터 ${S.charList.length}</h3><p class="hint" style="margin-top:-4px">누르면 그 캐릭터로 바뀌어요. 둘을 같이 그리려면 '+ 같이'를 누르세요.</p>${S.charList.map((c) => `<div class="row"><button class="pick ${S.chars.includes(c.id) ? 'on' : ''}" aria-pressed="${S.chars.includes(c.id)}" data-a="char" data-id="${c.id}"><div><span>${esc(c.name)}</span></div></button>${cs.length && !S.chars.includes(c.id) ? `<button data-a="char-add" data-id="${c.id}" aria-label="${esc(c.name)} 같이 그리기">+ 같이</button>` : cs.length > 1 ? `<button data-a="char-del" data-id="${c.id}" aria-label="${esc(c.name)} 빼기">빼기</button>` : ''}<button data-a="edit-char" data-id="${c.id}" aria-label="${esc(c.name)} 수정">수정</button></div>`).join('')}
+        <h3>작태</h3>${groups(S.styles, (x) => x.id === S.style, styleRow)}
+    <h3>캐릭터</h3><p class="hint" style="margin-top:-4px">누르면 그 캐릭터로 바뀌어요. 둘을 같이 그리려면 '+ 같이'를 누르세요.</p>${groups(S.charList, (x) => S.chars.includes(x.id), charRow)}
     <div class="two"><button data-a="new-char">캐릭터 직접 쓰기</button><button data-a="new-style">작태 직접 쓰기</button></div>
     <h3>더할 태그</h3><input id="extra" aria-label="더할 태그" value="${esc(S.extra)}" placeholder="배경, 포즈 등. 예: sitting, library">
     <details><summary>백업하고 옮기기</summary><p class="hint">전체를 복사해서 다른 기기의 '복사한 글 넣기'로 넣으면 그대로 옮겨져요.</p><button data-a="copy">전체 복사하기</button></details>

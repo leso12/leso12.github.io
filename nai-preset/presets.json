@@ -1,6 +1,6 @@
 {
- "version": "1.8.0",
- "news": 3,
+ "version": "1.9.0",
+ "news": 4,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -10,7 +10,7 @@
  "styles": [
   {
    "id": "s-airy-a",
-   "name": "A 추혜연 맑게",
+   "name": "추혜연 맑게 (최신)",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 6,
@@ -25,7 +25,7 @@
   },
   {
    "id": "s-airy-b",
-   "name": "B 섞은 작태 맑게",
+   "name": "섞은 작태 맑게 (최신)",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 6,
@@ -40,7 +40,7 @@
   },
   {
    "id": "s-choo",
-   "name": "choo_hye_yeon",
+   "name": "옛날 · 추혜연 진하게",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 6,
@@ -55,7 +55,7 @@
   },
   {
    "id": "s-bannri",
-   "name": "bannri·bloodybeni",
+   "name": "옛날 · bannri·bloodybeni",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 6,
@@ -70,7 +70,7 @@
   },
   {
    "id": "s-badnick",
-   "name": "badnick69·nishikujic",
+   "name": "옛날 · badnick69·nishikujic",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 5.5,
@@ -85,7 +85,7 @@
   },
   {
    "id": "s-suzumi",
-   "name": "suzumi·mgmg (zip)",
+   "name": "옛날 · suzumi·mgmg",
    "model": "nai-diffusion-5-full",
    "steps": 28,
    "scale": 5,
@@ -102,37 +102,37 @@
  "charList": [
   {
    "id": "c-kairen-like",
-   "name": "카이런 (닮게)",
+   "name": "카이런 (최신)",
    "prompt": "boy, adult, 1.2::mature male::, male focus, handsome, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.2::dark navy hair::, short hair, 1.2::layered hair, tousled hair, thick hair::, 1.1::parted bangs, asymmetrical bangs::, 1.2::thick eyebrows, straight eyebrows, low eyebrows::, 1.3::black eyes, dark irises::, 1.1::beautiful detailed eyes, detailed iris, eye highlights::, almond eyes, 0.6::sharp eyes::, long straight nose, closed mouth, small mouth, 1.1::defined jawline::, thick neck, broad shoulders, aloof, cool gaze, expressionless, black military uniform, high collar, open collar, white shirt, silver embroidery, silver frogging, epaulettes",
    "neg": "1girl, feminine, 1.4::white pupils, ringed eyes, bright pupils, small pupils, pinpoint pupils, light-colored eyes, grey eyes, uneven eyes, cross-eyed::, 1.3::empty eyes, dull eyes, dot eyes::, three-quarter view, from side, profile, looking away, head tilt, close-up, half-closed eyes, sleepy, hair over eyes, hair over one eye, 1.3::shota, young, baby face, bishounen::, round eyes, blunt bangs, bowl cut, neat hair, thin eyebrows, 1.2::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, sanpaku, blue eyes, brown eyes, mole, mole under eye, earrings, piercing, nostrils, wide mouth, thick lips, frown, angry, glaring, smile, blush, pointy chin, middle-aged, facial hair, glasses"
   },
   {
    "id": "c-erena-like",
-   "name": "에레나 (닮게)",
+   "name": "에레나 (최신)",
    "prompt": "girl, adult, young woman, 1.3::beautiful, pretty face, elegant::, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.3::brown hair::, 1.3::short hair, chin-length hair, bob cut, inward curled hair::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.3::round eyes, large eyes::, 1.2::beautiful detailed eyes, detailed iris, eye highlights::, 0.4::tareme::, 1.2::brown eyes::, eyelashes, thin eyebrows, small nose, 1.1::smile::, 0.8::open mouth::, soft expression, slender, flat chest, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arms behind back",
    "neg": "1.2::boy, male::, child, loli, 1.2::droopy eyes, half-closed eyes, sleepy, narrow eyes::, 1.2::tsurime, cat eyes, winged eyeliner::, three-quarter view, from side, profile, looking away, head tilt, leaning, cowboy shot, close-up, 1.4::long hair, medium hair, shoulder-length hair, wavy hair::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, uneven eyes, 1.3::mole, mole under eye, mole under mouth::, eyeshadow, red eyelids, heavy blush, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses"
   },
   {
    "id": "c-erena",
-   "name": "에레나",
+   "name": "옛날 · 에레나",
    "prompt": "girl, adult, pretty, pale skin, 1.2::light brown hair::, short hair, bob cut, 1.1::swept bangs, hair between eyes::, floating hair, 1.2::brown eyes::, detailed eyes, eye highlights, thin eyebrows, small nose, 0.8::light smile::, slightly parted lips, slim, looking at viewer, head tilt, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves",
    "neg": "1.2::boy, male::, child, loli, 1.3::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, long hair, blue hair, black hair, blue eyes, cleavage, large breasts, dress, skirt, maid, wide mouth, thick lips, teeth, empty eyes, sanpaku, angry, glasses"
   },
   {
    "id": "c-kairen-soft",
-   "name": "카이런 (맑게)",
+   "name": "옛날 · 카이런 맑게",
    "prompt": "boy, adult, mature male, male focus, handsome, pale skin, dark navy hair, short hair, 1.1::parted bangs, hair between eyes, messy hair::, thin straight eyebrows, 1.2::black eyes::, long eyes, 0.5::sharp eyes, half-closed eyes::, eye highlights, straight nose, 0.8::slightly parted lips::, thin lips, slim jaw, broad shoulders, languid, cool gaze, looking at viewer, head tilt, black military uniform, open collar, white shirt, collarbone, silver embroidery, silver frogging, hand on own collar",
    "neg": "1girl, breasts, feminine, shota, baby face, 1.3::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, 1.2::wide mouth, thick lips, frown, teeth::, shadow on face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, middle-aged, facial hair, glasses"
   },
   {
    "id": "c-kairen",
-   "name": "카이런",
+   "name": "옛날 · 카이런",
    "prompt": "boy, adult, 1.1::mature male, aged up::, 1.3::handsome::, dark navy hair, short hair, 1.2::parted bangs, swept bangs::, 1.1::straight eyebrows::, -1::v-shaped eyebrows::, 1.5::black eyes::, 1.3::large irises::, 1.2::detailed eyes, eye highlights::, long eyes, eyelashes, 0.4::half-closed eyes::, straight nose, defined jawline, broad shoulders, calm, expressionless, closed mouth, looking at viewer, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
    "neg": "1.4::small pupils, small irises, sanpaku::, 1.4::green eyes, grey eyes, light-colored eyes, blue eyes, purple eyes::, 1.2::glaring, angry, furrowed brow::, 1.2::shota, young, teenage, baby face::, 1.2::pointy chin, narrow face, thin neck, narrow shoulders::, blunt bangs, blush, empty eyes, small eyes, round eyes, thin eyebrows, smile, middle-aged, wrinkled skin, glasses"
   },
   {
    "id": "c-kairen-light",
-   "name": "카이런 (가볍게)",
+   "name": "옛날 · 카이런 가볍게",
    "prompt": "boy, adult, mature male, male focus, handsome, dark navy hair, short hair, parted bangs, swept bangs, straight eyebrows, 1.2::black eyes::, detailed eyes, eye highlights, eyelashes, straight nose, defined jawline, broad shoulders, cool gaze, expressionless, closed mouth, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
    "neg": "1girl, breasts, feminine, shota, baby face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, blush, middle-aged, facial hair, glasses"
   }
