@@ -1,6 +1,6 @@
 {
- "version": "1.11.0",
- "news": 14,
+ "version": "1.12.0",
+ "news": 15,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -139,12 +139,13 @@
  ],
  "duo": {
   "s-airy-a": {
-   "p": "1boy, 1girl, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, heads at similar height, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, detailed line, detailed hair, very aesthetic, masterpiece, no text",
-   "n": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, multiple views, logo, watermark, low quality, bad anatomy, bad hands, bad proportions, 3::makeup::, 1.3::heavy shading, dark, painterly, 3d, realistic, retro artstyle::, multiple boys, multiple girls, size difference, giant, cropped head, blurry"
+   "p": "1boy, 1girl, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, heads at similar height, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, 1.3::vivid colors, high saturation::, high contrast, bright, best quality, detailed line, detailed hair, very aesthetic, masterpiece, no text",
+   "n": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, multiple views, logo, watermark, low quality, bad anatomy, bad hands, bad proportions, 3::makeup::, 1.3::heavy shading, dark, painterly, 3d, realistic, retro artstyle::, multiple boys, multiple girls, size difference, giant, cropped head, blurry, 1.4::desaturated, muted color, pale color, faded, washed out, grey tint::",
+   "r": 0.3
   },
   "c-kairen-like": {
-   "p": "boy, adult, 1.2::handsome, sculpted face, elegant::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, straight eyebrows, 1.2::open eyes, eye highlights::, 1.2::black eyes, beautiful detailed eyes::, 0.7::tsurime, sharp eyes::, long eyes, long straight nose, thin lips, closed mouth, defined jawline, slim, broad shoulders, 1.3::cold expression, expressionless, aloof::, indifferent, cool gaze, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
-   "n": "girl, brown hair, brown eyes, green eyes, grey eyes, 1.6::half-closed eyes, jitome, sleepy, tired, narrow eyes, empty eyes, dull eyes::, small irises, small pupils, bags under eyes, red eyelids, eyeshadow, hair over eyes, thick eyebrows, wavy hair, pompadour, muscular, bara, bulky, 1.5::smile, light smile, smirk::, 1.3::blush, tareme, round eyes, large eyes, friendly, gentle expression::, frown, angry, evil, old, middle-aged, facial hair, bowtie"
+   "p": "boy, adult, 1.3::handsome, chiseled features, sharp facial features, sculpted face::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, 1.1::defined straight eyebrows::, 1.2::open eyes, eye highlights::, 1.2::black eyes, beautiful detailed eyes::, 0.6::tsurime::, long eyes, 1.2::high nose bridge, long straight nose::, thin lips, closed mouth, 1.2::sharp jawline::, slim, broad shoulders, 1.2::cold expression, expressionless, aloof::, piercing gaze, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
+   "n": "girl, brown hair, brown eyes, green eyes, grey eyes, 1.6::half-closed eyes, jitome, sleepy, tired, narrow eyes, empty eyes, dull eyes::, small irises, small pupils, bags under eyes, red eyelids, eyeshadow, hair over eyes, thick eyebrows, wavy hair, pompadour, muscular, bara, bulky, 1.5::smile, light smile, smirk::, 1.3::blush, tareme, round eyes, large eyes, friendly, gentle expression, round face::, glaring, frown, angry, evil, old, middle-aged, facial hair, bowtie"
   },
   "c-erena-like": {
    "p": "girl, adult, young woman, 1.2::cute, lovely, pretty face::, pale skin, 1.3::brown hair, solid color hair::, 1.5::bob cut, short bob::, chin-length hair, rounded ends, 1.2::swept bangs, parted bangs::, 1.1::round eyes::, beautiful detailed eyes, eye highlights, 1.4::brown eyes, brown irises::, thin eyebrows, small nose, 1.1::gentle smile::, 0.5::open mouth::, soft expression, slender, flat chest, black tailcoat, black vest, white shirt, white bowtie, arms behind back",

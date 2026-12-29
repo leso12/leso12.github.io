@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.11.0
+// @version      1.12.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -18,7 +18,7 @@
   if (window.__naiPreset) return;
   window.__naiPreset = true;
 
-  const VERSION = '1.11.0', SITE = 'https://leso12.github.io/nai-preset/';
+  const VERSION = '1.12.0', SITE = 'https://leso12.github.io/nai-preset/';
   const KEY = 'naiPreset.v1';
   const GEN = /\/ai\/generate-image(-stream)?(\?|$)/;
   const MODELS = {
@@ -76,10 +76,10 @@
   };
   /* 투샷용 짧은 글: V4.5는 기본+캐릭터를 합쳐 512토큰까지만 읽음 */
   DEFAULTS.duo = {
-    's-airy-a': { p: '1boy, 1girl, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, heads at similar height, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, detailed line, detailed hair, very aesthetic, masterpiece, no text',
-      n: 'nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, multiple views, logo, watermark, low quality, bad anatomy, bad hands, bad proportions, 3::makeup::, 1.3::heavy shading, dark, painterly, 3d, realistic, retro artstyle::, multiple boys, multiple girls, size difference, giant, cropped head, blurry' },
-    'c-kairen-like': { p: 'boy, adult, 1.2::handsome, sculpted face, elegant::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, straight eyebrows, 1.2::open eyes, eye highlights::, 1.2::black eyes, beautiful detailed eyes::, 0.7::tsurime, sharp eyes::, long eyes, long straight nose, thin lips, closed mouth, defined jawline, slim, broad shoulders, 1.3::cold expression, expressionless, aloof::, indifferent, cool gaze, black military uniform, high collar, silver embroidery, silver frogging, epaulettes',
-      n: 'girl, brown hair, brown eyes, green eyes, grey eyes, 1.6::half-closed eyes, jitome, sleepy, tired, narrow eyes, empty eyes, dull eyes::, small irises, small pupils, bags under eyes, red eyelids, eyeshadow, hair over eyes, thick eyebrows, wavy hair, pompadour, muscular, bara, bulky, 1.5::smile, light smile, smirk::, 1.3::blush, tareme, round eyes, large eyes, friendly, gentle expression::, frown, angry, evil, old, middle-aged, facial hair, bowtie' },
+    's-airy-a': { p: '1boy, 1girl, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, heads at similar height, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, 1.3::vivid colors, high saturation::, high contrast, bright, best quality, detailed line, detailed hair, very aesthetic, masterpiece, no text',
+      n: 'nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, multiple views, logo, watermark, low quality, bad anatomy, bad hands, bad proportions, 3::makeup::, 1.3::heavy shading, dark, painterly, 3d, realistic, retro artstyle::, multiple boys, multiple girls, size difference, giant, cropped head, blurry, 1.4::desaturated, muted color, pale color, faded, washed out, grey tint::', r: 0.3 },
+    'c-kairen-like': { p: 'boy, adult, 1.3::handsome, chiseled features, sharp facial features, sculpted face::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, 1.1::defined straight eyebrows::, 1.2::open eyes, eye highlights::, 1.2::black eyes, beautiful detailed eyes::, 0.6::tsurime::, long eyes, 1.2::high nose bridge, long straight nose::, thin lips, closed mouth, 1.2::sharp jawline::, slim, broad shoulders, 1.2::cold expression, expressionless, aloof::, piercing gaze, black military uniform, high collar, silver embroidery, silver frogging, epaulettes',
+      n: 'girl, brown hair, brown eyes, green eyes, grey eyes, 1.6::half-closed eyes, jitome, sleepy, tired, narrow eyes, empty eyes, dull eyes::, small irises, small pupils, bags under eyes, red eyelids, eyeshadow, hair over eyes, thick eyebrows, wavy hair, pompadour, muscular, bara, bulky, 1.5::smile, light smile, smirk::, 1.3::blush, tareme, round eyes, large eyes, friendly, gentle expression, round face::, glaring, frown, angry, evil, old, middle-aged, facial hair, bowtie' },
     'c-erena-like': { p: 'girl, adult, young woman, 1.2::cute, lovely, pretty face::, pale skin, 1.3::brown hair, solid color hair::, 1.5::bob cut, short bob::, chin-length hair, rounded ends, 1.2::swept bangs, parted bangs::, 1.1::round eyes::, beautiful detailed eyes, eye highlights, 1.4::brown eyes, brown irises::, thin eyebrows, small nose, 1.1::gentle smile::, 0.5::open mouth::, soft expression, slender, flat chest, black tailcoat, black vest, white shirt, white bowtie, arms behind back',
       n: 'boy, child, loli, blue hair, black hair, 1.5::black eyes, black irises::, 1.4::two-tone hair, gradient hair, pink hair, orange hair::, 1.3::red eyes, orange eyes, wide-eyed, surprised, constricted pupils, wide open mouth::, blunt bangs, 1.3::long hair, medium hair, curly hair, curled ends, wavy hair, hair bun::, forehead, no bangs, droopy eyes, half-closed eyes, tsurime, mole, large breasts, skirt, military uniform, epaulettes' },
   };
@@ -139,7 +139,7 @@
   }
   const rawStyle = () => S.styles.find((s) => s.id === S.style) || null;
   const short = (x) => { const d = (S.duoNet || DEFAULTS.duo)[x.id]; if (!d) return null; const o = [...DEFAULTS.styles, ...DEFAULTS.charList].find((y) => y.id === x.id), g = sig(x); return (S.synced || {})[x.id] === g || (o && sig(o) === g) ? d : null; }; // 직접 고친 항목은 고친 글 그대로
-  const curStyle = () => { const st = rawStyle(); if (!st || !pose()) return st; const d = short(st), tall = st.height > st.width; return { ...st, ...(d ? { base: d.p, neg: d.n } : {}), width: tall ? st.height : st.width, height: tall ? st.width : st.height }; };
+  const curStyle = () => { const st = rawStyle(); if (!st || !pose()) return st; const d = short(st), tall = st.height > st.width; return { ...st, ...(d ? { base: d.p, neg: d.n, rescale: Number.isFinite(d.r) && d.r >= 0 && d.r <= 1 ? d.r : st.rescale } : {}), width: tall ? st.height : st.width, height: tall ? st.width : st.height }; };
   /* 투샷 포즈: 남녀 둘을 골랐을 때만. 맞지 않는 태그(정면, 뒷짐 등)는 빼고 넣음 */
   const FRONT = ['straight-on', 'facing viewer', 'looking at viewer'], SIDE = ['three-quarter view', 'from side', 'profile', 'looking away', 'head tilt', 'leaning'];
   const POSES = {
@@ -379,7 +379,7 @@
     const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
   }
   let filled = '', filling = false, again = false;
-  const combo = () => { const st = curStyle(); return st ? JSON.stringify([fullBase(), st.neg, st.model, st.width, curChars().map((c) => [c.prompt, c.neg])]) : ''; };
+  const combo = () => { const st = curStyle(); return st ? JSON.stringify([fullBase(), st.neg, st.model, st.width, st.rescale, curChars().map((c) => [c.prompt, c.neg])]) : ''; };
   const shown = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
   function importBox() {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
