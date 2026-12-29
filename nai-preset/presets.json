@@ -1,6 +1,6 @@
 {
  "version": "1.13.0",
- "news": 30,
+ "news": 31,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -603,9 +603,9 @@
   },
   {
    "id": "c-kairen-adult",
-   "name": "카이런 30대 (시험)",
-   "prompt": "1.2::adult man in his early 30s, mature male, aged up::, boy, male focus, 1.3::handsome, sculpted face, chiseled features, high cheekbones::, pale skin, straight-on, facing viewer, upper body, looking at viewer, 1.2::dark navy hair::, short hair, layered hair, parted bangs, asymmetrical bangs, 1.3::thick eyebrows::, 1.2::eyebrows slanting upward toward the temples, sharp eyebrow tips::, 1.3::black eyes::, eye highlights, beautiful detailed eyes, long eyes, deep-set eyes, 1.2::shaded eyelids, soft shadow around eyes, double eyelids::, lower eyelashes, 1.1::high nose bridge, long straight nose::, closed mouth, thin lips, 1.2::strong jawline, long face::, thick neck, broad shoulders, tall, calm, cold expression, cool gaze, black military uniform, closed high collar, white shirt collar, silver embroidery, silver frogging, epaulettes",
-   "neg": "1girl, feminine, 1.5::teenage, young, boyish, shota, child, baby face, round face::, 1.2::thin eyebrows, flat eyebrows, droopy eyebrows::, 1.2::jitome, sleepy, tired, bags under eyes, empty eyes, dull eyes::, 1.3::large eyes, round eyes, tareme::, small irises, sanpaku, 1.4::green eyes, blue eyes, brown eyes, grey eyes, light-colored eyes::, heavy blush, colorful eyeshadow, big nose, thick lips, wide face, bowl cut, blunt bangs, hair over eyes, 1.2::glaring, evil, smirk, furrowed brow::, smile, elderly, wrinkles, facial hair, muscular, bara, mole, earrings, glasses, lapels, medal ribbons"
+   "name": "카이런 20대 후반 (시험)",
+   "prompt": "boy, male focus, 1.2::young adult man in his late 20s::, 1.3::handsome, beautiful face, sculpted face, well-proportioned face::, oval face, pale skin, straight-on, facing viewer, upper body, looking at viewer, 1.2::dark navy hair::, short hair, layered hair, parted bangs, asymmetrical bangs, 1.2::thick eyebrows::, 1.1::eyebrows slanting upward toward the temples::, 1.3::black eyes::, eye highlights, beautiful detailed eyes, long eyes, soft shadow around eyes, double eyelids, lower eyelashes, high nose bridge, long straight nose, closed mouth, thin lips, defined jawline, broad shoulders, tall, calm, cold expression, cool gaze, black military uniform, closed high collar, white shirt collar, silver embroidery, silver frogging, epaulettes",
+   "neg": "1girl, feminine, 1.4::long face, narrow face, gaunt, hollow cheeks::, 1.3::middle-aged, old, mature, wrinkles, nasolabial folds::, 1.2::teenage, boyish, shota, child, baby face, round face::, thin eyebrows, droopy eyebrows, half-closed eyes, 1.2::jitome, sleepy, tired, bags under eyes, empty eyes, dull eyes::, large eyes, round eyes, tareme, small irises, sanpaku, 1.4::green eyes, blue eyes, brown eyes, grey eyes, light-colored eyes::, heavy blush, colorful eyeshadow, big nose, thick lips, wide face, bowl cut, blunt bangs, hair over eyes, 1.3::glaring, angry, evil, smirk, furrowed brow::, smile, facial hair, muscular, bara, mole, earrings, glasses, lapels, medal ribbons"
   },
   {
    "id": "c-erena-soft",
@@ -728,8 +728,8 @@
    "r": 0.3
   },
   "c-kairen-adult": {
-   "p": "1.2::adult man in his early 30s, mature male, aged up::, boy, 1.3::handsome, sculpted face, chiseled features::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, 1.3::thick eyebrows::, 1.2::eyebrows slanting upward toward the temples, sharp eyebrow tips::, 1.3::black eyes::, eye highlights, long eyes, deep-set eyes, 1.2::shaded eyelids, soft shadow around eyes, double eyelids::, lower eyelashes, 1.1::high nose bridge, long straight nose::, thin lips, closed mouth, 1.2::strong jawline, long face::, thick neck, broad shoulders, tall, calm, cold expression, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
-   "n": "girl, brown hair, 1.5::teenage, young, boyish, shota, baby face, round face::, 1.2::thin eyebrows, flat eyebrows, droopy eyebrows::, 1.4::brown eyes, green eyes, blue eyes, grey eyes::, 1.2::jitome, sleepy, tired, empty eyes, dull eyes::, large eyes, round eyes, tareme, small irises, hair over eyes, 1.4::smile, smirk::, 1.2::heavy blush, glaring, evil, furrowed brow::, elderly, wrinkles, facial hair, muscular, bara, bowtie"
+   "p": "boy, 1.2::young adult man in his late 20s::, 1.3::handsome, sculpted face, well-proportioned face::, oval face, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, 1.2::thick eyebrows::, 1.1::eyebrows slanting upward toward the temples::, 1.3::black eyes::, eye highlights, beautiful detailed eyes, long eyes, soft shadow around eyes, double eyelids, lower eyelashes, high nose bridge, long straight nose, closed mouth, thin lips, defined jawline, broad shoulders, tall, calm, cold expression, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
+   "n": "girl, brown hair, 1.4::long face, narrow face, gaunt, hollow cheeks::, 1.3::middle-aged, old, mature, wrinkles, nasolabial folds::, 1.2::teenage, boyish, shota, child, baby face, round face::, thin eyebrows, droopy eyebrows, half-closed eyes, 1.2::jitome, sleepy, tired, bags under eyes, empty eyes, dull eyes::, large eyes, round eyes, tareme, small irises, 1.4::brown eyes, green eyes, blue eyes, grey eyes::, hair over eyes, 1.4::smile, smirk::, 1.3::heavy blush, glaring, angry, evil, furrowed brow::, facial hair, muscular, bara, bowtie"
   },
   "c-kairen-like": {
    "p": "boy, adult, 1.3::handsome, chiseled features, sharp facial features, sculpted face::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, 1.1::defined straight eyebrows::, 1.2::open eyes, eye highlights::, 1.2::black eyes, beautiful detailed eyes::, 0.6::tsurime::, long eyes, 1.2::high nose bridge, long straight nose::, thin lips, closed mouth, 1.2::sharp jawline::, slim, broad shoulders, 1.2::cold expression, expressionless, aloof::, piercing gaze, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
