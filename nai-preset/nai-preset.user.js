@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.7.0
+// @version      1.8.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -18,7 +18,7 @@
   if (window.__naiPreset) return;
   window.__naiPreset = true;
 
-  const VERSION = '1.7.0', SITE = 'https://leso12.github.io/nai-preset/';
+  const VERSION = '1.8.0', SITE = 'https://leso12.github.io/nai-preset/';
   const KEY = 'naiPreset.v1';
   const GEN = /\/ai\/generate-image(-stream)?(\?|$)/;
   const MODELS = {
@@ -37,9 +37,9 @@
     on: false, style: 's-bannri', chars: ['c-kairen'], extra: '',
     styles: [
       { id: 's-airy-a', name: 'A 추혜연 맑게', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
-        base: '1boy, solo, artist:choo_hye_yeon, year 2024, year 2025, upper body, three-quarter view, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
+        base: '1boy, solo, artist:choo_hye_yeon, year 2024, year 2025, upper body, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
       { id: 's-airy-b', name: 'B 섞은 작태 맑게', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
-        base: '1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, three-quarter view, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
+        base: '1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
       { id: 's-choo', name: 'choo_hye_yeon', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, artist:choo_hye_yeon, year 2024, year 2025, plain white background, straight-on, portrait, best quality, perfect anatomy, detailed line, detailed hair' + Q45,
         neg: UC45 + 'low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry' },
@@ -55,11 +55,11 @@
     ],
     charList: [
       { id: 'c-kairen-like', name: '카이런 (닮게)',
-        prompt: 'boy, adult, 1.2::mature male::, male focus, handsome, pale skin, 1.2::dark navy hair::, short hair, 1.2::layered hair, tousled hair, thick hair::, 1.1::parted bangs, asymmetrical bangs, hair between eyes::, 1.2::thick eyebrows, straight eyebrows, low eyebrows::, black eyes, 1.1::narrow eyes, almond eyes::, 0.6::sharp eyes::, 0.4::half-closed eyes::, detailed iris, eye highlights, long straight nose, closed mouth, small mouth, 1.1::defined jawline::, thick neck, broad shoulders, aloof, cool gaze, expressionless, looking at viewer, black military uniform, high collar, open collar, white shirt, silver embroidery, silver frogging, epaulettes',
-        neg: '1girl, feminine, 1.3::shota, young, baby face, bishounen::, 1.3::large eyes, round eyes, solid black eyes, empty eyes, dot eyes::, blunt bangs, bowl cut, neat hair, thin eyebrows, 1.2::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, sanpaku, grey eyes, blue eyes, brown eyes, wide mouth, thick lips, frown, angry, glaring, smile, blush, pointy chin, middle-aged, facial hair, glasses' },
+        prompt: 'boy, adult, 1.2::mature male::, male focus, handsome, pale skin, 1.4::straight-on, facing viewer, front view::, looking at viewer, 1.2::dark navy hair::, short hair, 1.2::layered hair, tousled hair, thick hair::, 1.1::parted bangs, asymmetrical bangs::, 1.2::thick eyebrows, straight eyebrows, low eyebrows::, 1.2::black eyes::, 1.4::eye highlights, white pupil highlights, bright eyes::, detailed iris, 0.9::narrow eyes, almond eyes::, 0.6::sharp eyes::, long straight nose, closed mouth, small mouth, 1.1::defined jawline::, thick neck, broad shoulders, aloof, cool gaze, expressionless, black military uniform, high collar, open collar, white shirt, silver embroidery, silver frogging, epaulettes',
+        neg: '1girl, feminine, 1.3::three-quarter view, from side, profile, looking away, head tilt::, 1.4::empty eyes, dull eyes, no eye highlights, solid black eyes, dot eyes::, 1.2::half-closed eyes, sleepy, hair over eyes, hair over one eye::, 1.3::shota, young, baby face, bishounen::, 1.2::large eyes, round eyes::, blunt bangs, bowl cut, neat hair, thin eyebrows, 1.2::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, sanpaku, grey eyes, blue eyes, brown eyes, earrings, piercing, wide mouth, thick lips, frown, angry, glaring, smile, blush, pointy chin, middle-aged, facial hair, glasses' },
       { id: 'c-erena-like', name: '에레나 (닮게)',
-        prompt: 'girl, adult, young woman, cute, pale skin, 1.3::brown hair::, 1.3::short hair, chin-length hair, bob cut, inward curled hair::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.3::large eyes, round eyes::, 1.2::brown eyes::, detailed iris, eye highlights, thin eyebrows, small nose, 1.2::bright smile, open mouth::, cheerful, slender, flat chest, looking at viewer, head tilt, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arm behind back',
-        neg: '1.2::boy, male::, child, loli, 1.4::long hair, medium hair, shoulder-length hair, wavy hair::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, 1.2::mature female, narrow eyes, half-closed eyes::, mole, mole under eye, eyeshadow, red eyelids, thick eyelashes, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses' },
+        prompt: 'girl, adult, young woman, cute, pale skin, 1.3::brown hair::, 1.3::short hair, chin-length hair, bob cut, inward curled hair::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.4::tareme, droopy eyes, downturned eyes::, gentle eyes, 1.2::large eyes, round eyes::, 1.2::brown eyes::, detailed iris, eye highlights, thin eyebrows, small nose, 1.2::bright smile, open mouth::, cheerful, slender, flat chest, looking at viewer, head tilt, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arm behind back',
+        neg: '1.2::boy, male::, child, loli, 1.4::tsurime, sharp eyes, upturned eyes, cat eyes, winged eyeliner::, 1.4::long hair, medium hair, shoulder-length hair, wavy hair::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, 1.2::mature female, narrow eyes, half-closed eyes, sleepy::, 1.3::mole, mole under eye, mole under mouth::, eyeshadow, red eyelids, thick eyelashes, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses' },
       { id: 'c-erena', name: '에레나',
         prompt: 'girl, adult, pretty, pale skin, 1.2::light brown hair::, short hair, bob cut, 1.1::swept bangs, hair between eyes::, floating hair, 1.2::brown eyes::, detailed eyes, eye highlights, thin eyebrows, small nose, 0.8::light smile::, slightly parted lips, slim, looking at viewer, head tilt, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves',
         neg: '1.2::boy, male::, child, loli, 1.3::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, long hair, blue hair, black hair, blue eyes, cleavage, large breasts, dress, skirt, maid, wide mouth, thick lips, teeth, empty eyes, sanpaku, angry, glasses' },
@@ -74,7 +74,7 @@
         neg: '1girl, breasts, feminine, shota, baby face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, blush, middle-aged, facial hair, glasses' },
     ],
   };
-  DEFAULTS.style = 's-airy-a'; DEFAULTS.chars = ['c-kairen-like']; DEFAULTS.rev = 5;
+  DEFAULTS.style = 's-airy-a'; DEFAULTS.chars = ['c-kairen-like']; DEFAULTS.rev = 6;
 
   /* ---------- 저장 ---------- */
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -107,6 +107,12 @@
         for (const id of ['c-erena-like', 'c-kairen-like']) if (!S.charList.some((x) => x.id === id)) S.charList.unshift(clone(DEFAULTS.charList.find((x) => x.id === id)));
         if (S.styles.some((x) => x.id === 's-airy-a')) S.style = 's-airy-a';
         S.chars = ['c-kairen-like']; S.rev = 5;
+      }
+      if (S.rev < 6) { // 직접 고친 적 없는 항목만 새 내용으로 바꿈
+        const len = {"c-kairen-like": [645, 395], "c-erena-like": [519, 434]};
+        for (const x of S.charList) if (len[x.id] && x.prompt.length === len[x.id][0] && x.neg.length === len[x.id][1]) { const d = DEFAULTS.charList.find((y) => y.id === x.id); x.prompt = d.prompt; x.neg = d.neg; }
+        for (const x of S.styles) if (/^s-airy-[ab]$/.test(x.id)) x.base = x.base.replace('upper body, three-quarter view, ', 'upper body, ');
+        S.synced = {}; S.rev = 6;
         localStorage.setItem(KEY, JSON.stringify(S));
       }
     }
@@ -151,6 +157,20 @@
 
   /* ---------- 요청 바꾸기 ---------- */
   class Blocked extends Error {}
+  /* 칸을 채운 뒤에 사용자가 화면에서 고쳤으면 그 글을 씀 */
+  const toks = (t) => String(t || '').toLowerCase().split(/,|::/).map((x) => x.trim()).filter((x) => x && !/^-?[\d.]+$/.test(x));
+  const auto = new Set(toks(Q45 + ',' + UC45));
+  function screenEdit(req, base, st, chars) {
+    if (!filled || filled !== combo()) return false;
+    const c = ((req.parameters.v4_prompt || {}).caption) || {}, n = ((req.parameters.v4_negative_prompt || {}).caption) || {};
+    const cs = c.char_captions || [], ns = n.char_captions || [];
+    if (cs.length !== chars.length) return false;
+    const pure = (t) => toks(t).filter((x) => !auto.has(x)), eq = (a, b) => pure(a).join() === pure(b).join();
+    const near = (a, b) => { const x = pure(a), y = new Set(pure(b)); return !y.size || x.filter((q) => y.has(q)).length >= y.size * 0.4; };
+    if (!near(c.base_caption, base) || !chars.every((x, i) => near(cs[i].char_caption, x.prompt))) return false; // 채워진 적 없는 화면
+    const raw = (t) => String(t || '').replace(/[\s,]+/g, ' ').trim();
+    return !(eq(c.base_caption, base) && eq(n.base_caption, st.neg) && chars.every((x, i) => raw(cs[i].char_caption) === raw(x.prompt) && raw((ns[i] || {}).char_caption) === raw(x.neg)));
+  }
   function rewrite(req) {
     const st = curStyle();
     if (!st) throw new Blocked('고른 작태가 없어요. 작태를 고르거나 프리셋을 꺼 주세요.');
@@ -168,6 +188,8 @@
     const isNew = !out.action || out.action === 'generate';
     const oldP = p.v4_prompt || {}, oldN = p.v4_negative_prompt || {};
     const mid = () => [{ x: 0.5, y: 0.5 }];
+    const edited = screenEdit(req, base, st, chars);
+    if (!edited) {
     out.input = base;
     if ('prompt' in p) p.prompt = base;
     p.negative_prompt = st.neg;
@@ -176,6 +198,7 @@
     p.v4_negative_prompt = Object.assign({}, oldN, { caption: { base_caption: st.neg, char_captions: chars.map((c) => ({ char_caption: c.neg, centers: mid() })) } });
     p.characterPrompts = chars.map((c) => ({ prompt: c.prompt, uc: c.neg, center: { x: 0.5, y: 0.5 }, enabled: true }));
     if ('use_coords' in p) p.use_coords = false;
+    }
     p.steps = st.steps; p.scale = st.scale; p.cfg_rescale = st.rescale; p.sampler = st.sampler; p.noise_schedule = st.noise;
     if ('skip_cfg_above_sigma' in p) p.skip_cfg_above_sigma = null;
     if (isNew) { p.width = st.width; p.height = st.height; }
@@ -190,7 +213,7 @@
       if (!window.confirm('프리셋이 ' + p.steps + '스텝, ' + p.width + '×' + p.height + '라서 화면에 보이는 것보다 Anlas가 더 들 수 있어요. 그래도 생성할까요?')) throw new Blocked('생성을 취소했어요.');
     }
     const refs = Array.isArray(p.director_reference_images) ? p.director_reference_images.length : 0;
-    toast('✓ ' + [st.name, ...chars.map((c) => c.name)].join(' · ') + (isNew ? '' : ' · i2i') + (refs ? ' · 참조' : ''));
+    toast((edited ? '✎ 화면에서 고친 글로 · ' : '✓ ') + [st.name, ...chars.map((c) => c.name)].join(' · ') + (isNew ? '' : ' · i2i') + (refs ? ' · 참조' : ''));
     return out;
   }
   async function newBody(body) {
@@ -293,19 +316,84 @@
   function savePng(f) {
     const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
   }
-  async function fillScreen() {
-    if (!curStyle()) return toast('작태를 먼저 골라 주세요.', true);
-    const f = await presetPng(); open = false; render(); await wait(60);
-    const before = document.querySelectorAll('body *').length;
-    const at = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2) || document.body;
-    const target = at.id === 'nai-preset-host' ? document.body : at;
-    const send = (type) => { const dt = new DataTransfer(); dt.items.add(f); const e = new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: dt, clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 }); target.dispatchEvent(e); return e.defaultPrevented; };
-    let took = false;
-    try { send('dragenter'); await wait(120); send('dragover'); await wait(60); took = send('drop'); } catch (e) { took = false; }
-    const opened = await until(() => document.querySelectorAll('body *').length > before + 8 || [...document.querySelectorAll('button')].some((b) => /import|불러오|가져오/i.test(b.textContent)), took ? 2500 : 700);
-    if (opened) return toast('아래로 내려서 Import 누르기');
-    savePng(f);
-    toast('그림으로 저장했어요. 켜 두면 안 채워도 돼요', true);
+  let filled = '', filling = false, again = false;
+  const combo = () => { const st = curStyle(); return st ? JSON.stringify([fullBase(), st.neg, st.model, curChars().map((c) => [c.prompt, c.neg])]) : ''; };
+  const shown = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+  function importBox() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!/has metadata/i.test(n.nodeValue)) continue;
+      for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) {
+        const btn = [...e.querySelectorAll('button,[role=button]')].find((b) => /^\s*import/i.test(b.textContent) && shown(b));
+        if (btn) return { box: e, btn };
+      }
+    }
+    return null;
+  }
+  function tick(box, label, want) {
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    const row = (name) => {
+      w.currentNode = box;
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (n.nodeValue.trim().toLowerCase() !== name) continue;
+        let e = n.parentElement;
+        for (let i = 0; i < 4 && e && e !== box; i++, e = e.parentElement) {
+          const c = e.querySelector('input[type=checkbox],[role=checkbox]'); if (c) return { ctl: c };
+          const sib = e.previousElementSibling; if (sib && shown(sib) && sib.getBoundingClientRect().width < 80) return { ctl: sib, look: getComputedStyle(sib).backgroundColor };
+        }
+        return null;
+      }
+      return null;
+    };
+    const x = row(label); if (!x) return;
+    let on;
+    if (x.ctl.type === 'checkbox') on = x.ctl.checked;
+    else if (x.ctl.getAttribute('aria-checked') !== null) on = x.ctl.getAttribute('aria-checked') === 'true';
+    else { const p = row('prompt'); if (!p || !p.look) return; on = p.look === x.look; } // Prompt는 처음부터 체크돼 있음
+    if (on !== want) x.ctl.click();
+  }
+  /* 고른 조합을 NovelAI 화면 칸에 채움. 불러오기 창의 체크와 Import까지 대신 누름 */
+  async function fillScreen(manual) {
+    const st = curStyle(); if (!st) return manual ? toast('작태를 먼저 골라 주세요', true) : false;
+    if (filling) { again = true; return false; }
+    filling = true; again = false;
+    const key = combo(); let ok = false, left = false;
+    try {
+      const f = await presetPng(), host = document.getElementById('nai-preset-host');
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      const target = document.elementsFromPoint(cx, cy).find((e) => e !== host) || document.body;
+      for (const type of ['dragenter', 'dragover', 'drop']) {
+        const dt = new DataTransfer(); dt.items.add(f);
+        target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: dt, clientX: cx, clientY: cy }));
+        await wait(type === 'drop' ? 0 : 80);
+      }
+      const d = await until(importBox, 4000);
+      if (d) {
+        await wait(150);
+        for (const l of ['prompt', 'undesired content', 'characters', 'settings']) tick(d.box, l, true);
+        tick(d.box, 'seed', st.seed !== null);
+        await wait(120);
+        const b = importBox(); if (b) b.btn.click();
+        ok = !!(await until(() => !importBox(), 2500)); left = !ok;
+      }
+    } catch (e) { ok = false; }
+    filling = false;
+    if (ok) filled = key;
+    if (again) return fillScreen(manual);
+    const name = [st.name, ...curChars().map((c) => c.name)].join(' · ');
+    if (ok) toast('✓ 채웠어요 · ' + name);
+    else if (left) toast('아래로 내려서 Import만 눌러 주세요', true);
+    else if (manual) { savePng(await presetPng()); toast('그림으로 저장했어요. 켜 두면 안 채워도 돼요', true); }
+    else toast('✓ ' + name + ' (생성할 때 적용)');
+    return ok;
+  }
+  /* 모델을 맞춘 다음 화면에 채움 */
+  async function applyNow() {
+    await matchModel();
+    const bad = !root.querySelector('.toast').hidden && root.querySelector('.toast').classList.contains('bad');
+    const act = toastAct; const ok = await fillScreen(false);
+    if (bad) toast('모델을 ' + MODELS[curStyle().model] + '로 바꿔 주세요', true);
+    return { ok, act };
   }
 
   /* ---------- 그림에서 작태 꺼내기 ---------- */
@@ -357,10 +445,10 @@
     S.style = g.style.id; S.on = true;
     const usePic = () => { S.chars = g.chars.map((c) => keepChar(c).id); save(); render(); };
     if (!mine && g.chars.length) usePic();
-    save(); if (small()) open = false; view = null; render(); await matchModel();
+    save(); if (small()) open = false; view = null; render(); await applyNow();
     if (!modelOk() && picker()) return;
     const name = g.style.name + (got.length > 1 ? ' 외 ' + (got.length - 1) + '개' : '');
-    toast('✓ ' + name + (err ? ' (일부 실패)' : ''), false, mine && g.chars.length ? { label: '그림 속 캐릭터로', run: () => { usePic(); toast('✓ 그림 속 캐릭터로 바꿨어요'); } } : null);
+    toast('✓ ' + name + (err ? ' (일부 실패)' : ''), false, mine && g.chars.length ? { label: '그림 속 캐릭터로', run: () => { usePic(); applyNow(); } } : null);
   }
   function keepChar(c) {
     const old = S.charList.find((y) => same(c, y, ['prompt', 'neg'])); if (old) return old;
@@ -455,7 +543,7 @@
     if (backup) return toast('가져왔어요 · 작태 ' + a + '개, 캐릭터 ' + b + '개');
     if (!S.on) { S.on = true; save(); render(); }
     if (small()) { open = false; render(); }
-    await matchModel(true);
+    await applyNow();
     const st = curStyle();
     toast(missing.length ? missing.join(', ') + ' 값이 없어 기본값을 넣었어요' : '✓ ' + names.join(' · '), missing.length);
   }
@@ -468,7 +556,7 @@
     if (!news) return; const p = news; news = null;
     if (p.style && S.styles.some((x) => x.id === p.style)) S.style = p.style;
     const c = (p.chars || []).filter((id) => S.charList.some((x) => x.id === id)); if (c.length) S.chars = c;
-    save(); render(); toast('✓ ' + [curStyle(), ...curChars()].filter(Boolean).map((x) => x.name).join(' · '));
+    S.on = true; if (small()) open = false; save(); render(); applyNow();
   }
   async function pull() {
     if (!/\/image/.test(location.pathname) || Date.now() - lastPull < 300000) return;
@@ -538,8 +626,8 @@
     <div class="two" style="margin:0 0 14px"><button class="drop" data-a="img"><b>그림 넣기</b><span>${touch ? '고르면 바로 적용' : '끌어다 놓아도 돼요'}</span></button><button class="drop" data-a="clip"><b>글 넣기</b><span>복사한 답변</span></button></div>
     <div class="now ${S.on ? 'on' : ''}">${thumb(st)}<div><b>${st ? esc(st.name) : '작태를 골라 주세요'}</b><span>${cs.length ? cs.map((c) => esc(c.name)).join(', ') : '캐릭터 없음'}</span><small>${st ? setLine(st) : ''}</small></div></div>
     <button class="main ${S.on ? 'on' : ''}" data-a="toggle">${S.on ? '켜짐 · 누르면 끄기' : '이 조합으로 켜기'}</button>
-    <p class="hint">${S.on ? '생성을 누르면 이 조합으로 나가요. NovelAI 화면의 글자는 안 바뀌어요.' : '지금은 꺼져 있어서 NovelAI 화면에 적힌 대로 생성돼요.'}</p>
-    ${st ? `<div class="two"><button data-a="fill">NovelAI 칸에 채우기</button><button data-a="png">프롬 담긴 그림 저장</button></div>` : ''}
+    <p class="hint">${S.on ? '고르면 NovelAI 칸에 바로 채워져요. 화면에서 고쳐 써도 돼요.' : '지금은 꺼져 있어서 NovelAI 화면에 적힌 대로 생성돼요.'}</p>
+    ${st ? `<div class="two"><button data-a="fill">다시 채우기</button><button data-a="png">프롬 담긴 그림 저장</button></div>` : ''}
     ${st ? `<details><summary>프롬프트 보기·복사</summary>${block('기본 프롬프트', fullBase())}${block('원치 않는 콘텐츠', st.neg)}${cs.map((c) => block(esc(c.name), c.prompt) + block(esc(c.name) + ' 원치 않는 콘텐츠', c.neg)).join('')}</details>` : ''}
         <h3>작태 ${S.styles.length}</h3>${S.styles.map((s) => `<div class="row"><button class="pick ${s.id === S.style ? 'on' : ''}" aria-pressed="${s.id === S.style}" data-a="style" data-id="${s.id}">${thumb(s)}<div><span>${esc(s.name)}</span><small>${MODELS[s.model]} · G${s.scale} · R${s.rescale}</small></div></button><button data-a="edit-style" data-id="${s.id}" aria-label="${esc(s.name)} 수정">수정</button></div>`).join('')}
     <h3>캐릭터 ${S.charList.length}</h3><p class="hint" style="margin-top:-4px">누르면 그 캐릭터로 바뀌어요. 둘을 같이 그리려면 '+ 같이'를 누르세요.</p>${S.charList.map((c) => `<div class="row"><button class="pick ${S.chars.includes(c.id) ? 'on' : ''}" aria-pressed="${S.chars.includes(c.id)}" data-a="char" data-id="${c.id}"><div><span>${esc(c.name)}</span></div></button>${cs.length && !S.chars.includes(c.id) ? `<button data-a="char-add" data-id="${c.id}" aria-label="${esc(c.name)} 같이 그리기">+ 같이</button>` : cs.length > 1 ? `<button data-a="char-del" data-id="${c.id}" aria-label="${esc(c.name)} 빼기">빼기</button>` : ''}<button data-a="edit-char" data-id="${c.id}" aria-label="${esc(c.name)} 수정">수정</button></div>`).join('')}
@@ -578,14 +666,14 @@
     else if (a === 'back') view = null;
     else if (a === 'toast-act') { const f = toastAct; root.querySelector('.toast').hidden = true; if (f) f.run(); return; }
     else if (a === 'picseed') { root.getElementById('seed').value = S.styles.find((x) => x.id === view.id).picSeed; return; }
-    else if (a === 'fill') return fillScreen();
+    else if (a === 'fill') { if (small()) { open = false; render(); } return fillScreen(true); }
     else if (a === 'png') { savePng(await presetPng()); return toast('저장했어요'); }
     else if (a === 'cp') { const t = b.closest('.pb').querySelector('p').textContent; try { await navigator.clipboard.writeText(t); toast('복사했어요.'); } catch (err) { window.prompt('아래 글을 복사해 주세요.', t); } return; }
-    else if (a === 'toggle') { S.on = !S.on; save(); if (S.on && small()) open = false; render(); if (S.on) await matchModel(); else toast('꺼짐'); return; }
-    else if (a === 'style') { S.style = id; save(); render(); if (S.on) await matchModel(); return; }
-    else if (a === 'char') { S.chars = S.chars.length === 1 && S.chars[0] === id ? [] : [id]; save(); }
-    else if (a === 'char-add') { S.chars = [...S.chars, id]; save(); }
-    else if (a === 'char-del') { S.chars = S.chars.filter((x) => x !== id); save(); }
+    else if (a === 'toggle') { S.on = !S.on; save(); if (S.on && small()) open = false; render(); if (S.on) await applyNow(); else toast('꺼짐'); return; }
+    else if (a === 'style') { S.style = id; save(); render(); if (S.on) await applyNow(); return; }
+    else if (a === 'char') { S.chars = S.chars.length === 1 && S.chars[0] === id ? [] : [id]; save(); render(); if (S.on) await applyNow(); return; }
+    else if (a === 'char-add') { S.chars = [...S.chars, id]; save(); render(); if (S.on) await applyNow(); return; }
+    else if (a === 'char-del') { S.chars = S.chars.filter((x) => x !== id); save(); render(); if (S.on) await applyNow(); return; }
     else if (a === 'edit-style') view = { edit: 'style', id };
     else if (a === 'edit-char') view = { edit: 'char', id };
     else if (a === 'new-style') { const s = cleanStyle({ name: '새 작태' }); S.styles.push(s); S.style = s.id; save(); view = { edit: 'style', id: s.id }; }
