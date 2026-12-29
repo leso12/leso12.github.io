@@ -1,6 +1,6 @@
 {
  "version": "1.12.0",
- "news": 21,
+ "news": 22,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -37,6 +37,21 @@
    "seed": null,
    "base": "1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, 1.3::heavy shading, dark, painterly, 3d::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry"
+  },
+  {
+   "id": "s-mix-11",
+   "name": "시험 11 · 여캐 몽글",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 5,
+   "rescale": 0.2,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "seed": null,
+   "base": "1girl, solo, 1.1::artist:choo_hye_yeon::, 0.5::artist:quasarcake::, 0.4::artist:ningen mame::, -3::artist collaboration::, year 2024, year 2025, upper body, white background, simple background, 1.3::brown lineart, red lineart, thin delicate lineart::, 1.2::pale color, white theme, flat color, soft cel shading::, peach shadows, lavender shadows, translucent pale skin, soft lighting, high key, best quality, detailed hair, very aesthetic, masterpiece, no text",
+   "neg": "1.4::black outlines, thick outlines, black shadows, high contrast::, 1.3::realistic, 3d, painterly, thick paint, gradient background, drop shadow::, 1.2::monochrome, greyscale, dark, neon, purple theme::, nsfw, lowres, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, multiple views, bad anatomy, bad hands, extra digits, watermark, logo, text"
   },
   {
    "id": "s-mix-10",
@@ -261,6 +276,12 @@
    "name": "카이런 비스듬히 (시험)",
    "prompt": "boy, adult, 1.2::handsome, sharp features::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, hair between eyes, straight eyebrows, 1.2::black eyes::, eye highlights, 0.5::tsurime::, long nose, thin lips, slightly parted lips, jawline, slim, broad shoulders, expressionless, cool gaze, looking at viewer, 1.1::three-quarter view, head tilt::, black military uniform, high collar, silver embroidery, silver frogging, epaulettes, hand on own collar",
    "neg": "girl, shota, child, 1.2::half-closed eyes, sleepy, empty eyes, small pupils::, blue eyes, brown eyes, purple eyes, bowl cut, thick eyebrows, thick lips, smile, smirk, angry, old, facial hair, muscular, earrings"
+  },
+  {
+   "id": "c-erena-soft",
+   "name": "에레나 몽글 (시험)",
+   "prompt": "girl, adult, young woman, 1.2::cute, beautiful, delicate face::, pale skin, 1.3::brown hair::, 1.4::bob cut, short bob::, swept bangs, hair between eyes, loose strands, 1.3::large eyes, beautiful detailed eyes, detailed iris::, 1.2::long eyelashes, eyelashes, red eyeliner::, 1.2::light brown eyes, amber eyes::, eye highlights, thin eyebrows, 1.2::hatching blush, blush lines, nose blush::, small nose, parted lips, looking at viewer, slight head tilt, slender, flat chest, black tailcoat, black vest, white shirt, white bowtie",
+   "neg": "boy, child, loli, 1.3::long hair, medium hair, curly hair, twintails, hair bun::, 1.2::two-tone hair, pink hair, grey hair, blonde hair::, blue eyes, green eyes, red eyes, black eyes, narrow eyes, half-closed eyes, empty eyes, angry, thick eyebrows, thick lips, lipstick, wide open mouth, mole, large breasts, cleavage, dress, skirt, maid"
   },
   {
    "id": "c-erena-like",
