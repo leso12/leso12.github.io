@@ -1,6 +1,6 @@
 {
  "version": "1.14.0",
- "news": 34,
+ "news": 35,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -25,30 +25,30 @@
   },
   {
    "id": "s-thigh-a",
-   "name": "허벅지 투샷 · 지금 채색",
+   "name": "투샷 확정 · 정원",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 6,
    "rescale": 0.4,
    "sampler": "k_euler_ancestral",
    "noise": "karras",
-   "width": 832,
-   "height": 1216,
+   "width": 1216,
+   "height": 832,
    "seed": null,
    "base": "1boy, 1girl, couple, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.3::cowboy shot, thighs up::, standing close together, filling the frame, 1.2::height difference::, rose garden, soft sunlight, dappled light, blurry background, best quality, 1.3::detailed face, defined facial features, detailed eyes::, 1.1::nose shadow, facial shading::, detailed line, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls, 1.3::full body, feet, wide shot, far away::, 1.2::simple face::, same height, chibi, size mismatch, white background, flat color, dull colors"
   },
   {
    "id": "s-thigh-w",
-   "name": "허벅지 투샷 · 다채로운 수채화",
+   "name": "투샷 확정 · 수채화",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 6,
    "rescale": 0.2,
    "sampler": "k_euler_ancestral",
    "noise": "karras",
-   "width": 832,
-   "height": 1216,
+   "width": 1216,
+   "height": 832,
    "seed": null,
    "base": "1boy, 1girl, couple, 0.5::artist:choo_hye_yeon::, 0.7::artist:soybean_(hisoybean)::, 0.9::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.2::artist:bannri::, 1.7::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.3::cowboy shot, thighs up::, standing close together, filling the frame, 1.2::height difference::, 1.2::watercolor (medium), colorful, watercolor wash::, 1.1::pastel pink, sky blue and lavender shadows::, translucent light, pastel flowers, loose watercolor background, best quality, 1.3::detailed face, defined facial features, detailed eyes::, 1.1::nose shadow, facial shading::, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls, 1.3::full body, feet, wide shot, far away::, 1.3::simple face, flat face, washed out face::, same height, chibi, size mismatch, 1.4::rainbow hair, multicolored hair, gradient hair::, 1.3::realistic, 3d, thick paint::, thick outlines, dull colors"
