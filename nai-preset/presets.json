@@ -1,6 +1,6 @@
 {
  "version": "1.14.0",
- "news": 41,
+ "news": 42,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -67,6 +67,20 @@
    "seed": null,
    "base": "1girl, solo, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.4::full body, head to toe::, standing, feet and shoes visible, filling the frame, looking at viewer, rose garden, soft sunlight, dappled light, blurry background, best quality, 1.3::detailed face, defined facial features, detailed eyes::, 1.1::nose shadow, facial shading::, detailed line, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, 2people, couple, 1.3::upper body, close-up, cropped legs, feet out of frame, far away::, 1.2::simple face::, chibi, white background, flat color, dull colors"
+  },
+  {
+   "id": "s-erena-bun-a",
+   "name": "에레나 단독 · 토끼상 정원",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 6,
+   "rescale": 0.4,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "base": "1girl, solo, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, 1.2::artist:mery_(yangmalgage)::, artist:m_m_pb, artist:honnryou hanaru, artist:bannri, 1.4::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.4::bust portrait, chest up::, looking at viewer, filling the frame, rose garden, soft even daylight, blurry background, 1.1::soft cel shading, clean colors::, best quality, 1.2::detailed face, detailed eyes::, detailed line, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, 2people, couple, 1.3::full body, cowboy shot, lower body, far away::, 1.2::simple face::, chibi, white background, 1.3::realistic, painterly, heavy facial shading::, 1.2::long neck, long face::, yellow lighting, harsh sunlight, dull colors"
   },
   {
    "id": "s-erena-joy-a",
@@ -872,6 +886,12 @@
    "name": "카이런 (확정)",
    "prompt": "boy, 1.2::man in his late 20s::, 1.3::very tall, muscular, broad shoulders, thick muscular chest, pectorals, fitted uniform::, 1.4::handsome, chiseled face, sharp defined facial features::, pale skin, 1.3::dark navy hair::, short layered hair, parted bangs, 1.2::thick eyebrows::, 1.1::eyebrows slanting upward::, 1.3::black eyes::, 1.2::large irises, irises touching lower eyelids::, long sharp eyes, soft shadow around eyes, eyelashes, 1.2::high nose bridge, sharp jawline::, closed mouth, 1.2::cold expression, aloof::, black military uniform, high collar, silver embroidery, silver aiguillette, epaulettes, black trousers",
    "neg": "girl, brown hair, dress, 1.3::long face, gaunt, middle-aged, old::, 1.2::teenage, boyish, shota, short stature::, 1.3::skinny, slim, narrow shoulders, flat chest::, bara, 1.2::soft face, gentle expression::, thin eyebrows, half-closed eyes, sleepy, tired, empty eyes, round eyes, 1.5::sanpaku, sclera visible below iris, small irises, small pupils, upturned eyes::, 1.4::brown eyes, green eyes, blue eyes, grey eyes::, hair over eyes, 1.4::smile, smirk::, 1.3::glaring, angry, evil, furrowed brow::, blush, facial hair, bowtie, coat, cape"
+  },
+  {
+   "id": "c-erena-bun",
+   "name": "에레나 발랄 · 토끼 눈매",
+   "prompt": "girl, 1.3::adult woman in her mid 20s::, slender, slim waist, 1.2::lovely, pretty face::, pale skin, 1.3::brown hair::, 1.6::short bob cut, jaw-length hair::, 1.3::straight smooth hair, rounded silhouette, tapered nape::, 1.2::hair tucked behind ear::, 1.4::full soft bangs, rounded bangs covering forehead, eyebrow-length bangs::, sidelocks, 1.6::perfectly round eyes, doe eyes::, 1.4::tareme, rounded upper eyelids, soft downturned eye corners::, 1.4::big round irises, irises touching eyelids::, short soft eyelashes, sparkling eyes, eye highlights, 1.4::brown eyes::, small cute nose, thin eyebrows, 1.3::cheerful, lively, bright happy smile::, open mouth, light blush, looking at viewer, 1.2::head tilt::, 1.4::pure white dress::, lace trim, short sleeves, modest neckline",
+   "neg": "boy, 1.4::child, loli, childlike proportions::, tall, muscular, plump, wide hips, blue hair, black hair, 1.4::black eyes, red eyes, orange eyes::, two-tone hair, gradient hair, pink hair, 1.5::long hair, medium hair, shoulder-length hair::, 1.5::curly hair, curled ends, flipped ends, wavy hair, drill hair::, hair bun, animal ears, rabbit ears, 1.4::parted bangs, swept bangs, hair between eyes, exposed forehead::, 1.5::tsurime, cat eyes, upturned eyes, narrow eyes, winged eyeliner, sharp eye corners, elongated eyes, long eyelashes::, 1.4::half-closed eyes, closed eyes, almond eyes::, 1.4::wide-eyed, surprised, sclera visible around iris, small irises::, 1.2::calm, serious, melancholy::, sharp face, mole, 1.3::cleavage, see-through, lingerie, underwear, short dress::, grey dress, green dress, black dress, tailcoat, suit, military uniform, epaulettes, bowtie, gloves, veil"
   },
   {
    "id": "c-erena-joy",
