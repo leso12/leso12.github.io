@@ -1,6 +1,6 @@
 {
  "version": "1.14.0",
- "news": 37,
+ "news": 38,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -66,6 +66,66 @@
    "height": 1216,
    "seed": null,
    "base": "1girl, solo, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.4::full body, head to toe::, standing, feet and shoes visible, filling the frame, looking at viewer, rose garden, soft sunlight, dappled light, blurry background, best quality, 1.3::detailed face, defined facial features, detailed eyes::, 1.1::nose shadow, facial shading::, detailed line, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, 2people, couple, 1.3::upper body, close-up, cropped legs, feet out of frame, far away::, 1.2::simple face::, chibi, white background, flat color, dull colors"
+  },
+  {
+   "id": "s-seed-e",
+   "name": "에레나 단독 · 푸른 장미",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 6,
+   "rescale": 0.4,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "seed": 1611387435,
+   "base": "1girl, solo, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, 1.2::artist:mery_(yangmalgage)::, artist:m_m_pb, artist:honnryou hanaru, artist:bannri, 1.4::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.4::bust portrait, chest up::, looking at viewer, filling the frame, 1.2::blue roses::, rose garden, soft even daylight, blurry background, 1.1::soft cel shading, clean colors::, best quality, 1.2::detailed face, detailed eyes::, detailed line, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, 2people, couple, 1.3::full body, cowboy shot, lower body, far away::, 1.2::simple face::, chibi, white background, 1.3::realistic, painterly, heavy facial shading::, 1.2::long neck, long face::, yellow lighting, harsh sunlight, dull colors"
+  },
+  {
+   "id": "s-seed-k1",
+   "name": "카이런 단독 · 옆을 보는",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 6,
+   "rescale": 0.4,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "seed": 1611387435,
+   "base": "1girl, solo, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.4::full body, head to toe::, standing, feet and shoes visible, filling the frame, 1.2::looking to the side, head turned slightly::, rose garden, soft sunlight, dappled light, blurry background, best quality, 1.3::detailed face, defined facial features, detailed eyes::, 1.1::nose shadow, facial shading::, detailed line, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, 2people, couple, 1.3::upper body, close-up, cropped legs, feet out of frame, far away::, 1.2::simple face::, chibi, white background, flat color, dull colors"
+  },
+  {
+   "id": "s-seed-k2",
+   "name": "카이런 단독 · 깃을 만지는 손",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 6,
+   "rescale": 0.4,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "seed": 1611387435,
+   "base": "1girl, solo, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.4::full body, head to toe::, standing, feet and shoes visible, filling the frame, looking at viewer, 1.2::adjusting collar, hand on own collar, black gloves::, rose garden, soft sunlight, dappled light, blurry background, best quality, 1.3::detailed face, defined facial features, detailed eyes::, 1.1::nose shadow, facial shading::, detailed line, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, 2people, couple, 1.3::upper body, close-up, cropped legs, feet out of frame, far away::, 1.2::simple face::, chibi, white background, flat color, dull colors"
+  },
+  {
+   "id": "s-seed-k3",
+   "name": "카이런 단독 · 달밤 정원",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 6,
+   "rescale": 0.4,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "seed": 1611387435,
+   "base": "1girl, solo, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.4::full body, head to toe::, standing, feet and shoes visible, filling the frame, looking at viewer, rose garden, 1.2::night, moonlight, blue roses::, blurry background, best quality, 1.3::detailed face, defined facial features, detailed eyes::, 1.1::nose shadow, facial shading::, detailed line, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, 2people, couple, 1.3::upper body, close-up, cropped legs, feet out of frame, far away::, 1.2::simple face::, chibi, white background, flat color, dull colors"
   },
   {
