@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.9.0
+// @version      1.10.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -18,7 +18,7 @@
   if (window.__naiPreset) return;
   window.__naiPreset = true;
 
-  const VERSION = '1.9.0', SITE = 'https://leso12.github.io/nai-preset/';
+  const VERSION = '1.10.0', SITE = 'https://leso12.github.io/nai-preset/';
   const KEY = 'naiPreset.v1';
   const GEN = /\/ai\/generate-image(-stream)?(\?|$)/;
   const MODELS = {
@@ -34,12 +34,10 @@
   const UC45 = 'nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, ';
   const AIRY_NEG = 'low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, 1.3::heavy shading, dark, painterly, 3d::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry';
   const DEFAULTS = {
-    on: false, style: 's-bannri', chars: ['c-kairen'], extra: '',
+    on: false, style: 's-bannri', chars: ['c-kairen'], extra: '', pose: 'side',
     styles: [
       { id: 's-airy-a', name: '추혜연 맑게 (최신)', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
-      { id: 's-airy-duo', name: '투샷 추혜연 맑게 (최신)', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 1216, height: 832, seed: null,
-        base: '1boy, 1girl, couple, side by side, standing together, height difference, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
       { id: 's-airy-b', name: '섞은 작태 맑게 (최신)', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
       { id: 's-choo', name: '옛날 · 추혜연 진하게', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
@@ -60,8 +58,8 @@
         prompt: 'boy, adult, mature male, male focus, 1.3::handsome, beautiful face, sculpted face, elegant::, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.2::dark navy hair::, short hair, 1.2::layered hair, thick hair::, 1.1::parted bangs, asymmetrical bangs::, straight eyebrows, 1.3::black eyes::, 1.2::open eyes, large irises, eye highlights::, 1.2::beautiful detailed eyes::, almond eyes, long straight nose, closed mouth, small mouth, thin lips, 1.1::defined jawline::, thick neck, broad shoulders, aloof, calm, cool gaze, black military uniform, 1.2::closed high collar, standing collar::, white shirt collar, silver embroidery, silver frogging, epaulettes',
         neg: '1girl, feminine, 1.5::half-closed eyes, jitome, sleepy, tired, bags under eyes, empty eyes, dull eyes::, 1.3::small irises, small pupils, dot eyes, narrow eyes::, white pupils, ringed eyes, uneven eyes, cross-eyed, three-quarter view, from side, profile, looking away, head tilt, close-up, 1.2::gaunt, hollow cheeks, long face, sickly::, hair over eyes, hair over one eye, 1.2::shota, child, baby face::, blunt bangs, bowl cut, messy hair, stray hair, ahoge, thin eyebrows, 1.2::eyeshadow, red eyelids, lower eyelashes::, sanpaku, 1.4::green eyes, blue eyes, brown eyes, grey eyes, light-colored eyes, colored sclera::, 1.2::wide-set eyes, thick eyeliner, wide face, big nose::, mole, mole under eye, earrings, piercing, nostrils, wide mouth, thick lips, puffy lips, 1.3::frown, angry, glaring, smirk, evil, v-shaped eyebrows, furrowed brow::, shadow on face, smile, blush, pointy chin, 1.3::middle-aged, old, wrinkles::, facial hair, glasses, 1.3::soft shading, gradient, glossy, shiny hair, realistic::, lapels, coat, medal ribbons' },
       { id: 'c-erena-like', name: '에레나 (최신)',
-        prompt: 'girl, adult, young woman, 1.3::beautiful, pretty face, elegant::, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.3::brown hair::, 1.3::short hair, chin-length hair, bob cut, inward curled hair::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.3::round eyes, large eyes::, 1.2::beautiful detailed eyes, detailed iris, eye highlights::, 0.4::tareme::, 1.2::brown eyes::, eyelashes, thin eyebrows, small nose, 1.1::smile::, 0.8::open mouth::, soft expression, slender, flat chest, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arms behind back',
-        neg: '1.2::boy, male::, child, loli, 1.2::droopy eyes, half-closed eyes, sleepy, narrow eyes::, 1.2::tsurime, cat eyes, winged eyeliner::, three-quarter view, from side, profile, looking away, head tilt, leaning, cowboy shot, close-up, 1.4::long hair, medium hair, shoulder-length hair, wavy hair::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, uneven eyes, 1.3::mole, mole under eye, mole under mouth::, eyeshadow, red eyelids, heavy blush, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses' },
+        prompt: 'girl, adult, young woman, 1.3::beautiful, pretty face, elegant::, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.3::brown hair::, 1.5::bob cut, short bob::, 1.3::short hair, chin-length hair, straight hair, rounded ends::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.3::round eyes, large eyes::, 1.2::beautiful detailed eyes, detailed iris, eye highlights::, 0.4::tareme::, 1.2::brown eyes::, eyelashes, thin eyebrows, small nose, 1.1::smile::, 0.8::open mouth::, soft expression, slender, flat chest, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arms behind back',
+        neg: '1.2::boy, male::, child, loli, 1.2::droopy eyes, half-closed eyes, sleepy, narrow eyes::, 1.2::tsurime, cat eyes, winged eyeliner::, three-quarter view, from side, profile, looking away, head tilt, leaning, cowboy shot, close-up, 1.4::long hair, medium hair, shoulder-length hair, wavy hair, curly hair, curled ends, hair bun, low bun, updo::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, uneven eyes, 1.3::mole, mole under eye, mole under mouth::, eyeshadow, red eyelids, heavy blush, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses' },
       { id: 'c-erena', name: '옛날 · 에레나',
         prompt: 'girl, adult, pretty, pale skin, 1.2::light brown hair::, short hair, bob cut, 1.1::swept bangs, hair between eyes::, floating hair, 1.2::brown eyes::, detailed eyes, eye highlights, thin eyebrows, small nose, 0.8::light smile::, slightly parted lips, slim, looking at viewer, head tilt, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves',
         neg: '1.2::boy, male::, child, loli, 1.3::eyeshadow, red eyelids, thick eyelashes, lower eyelashes::, long hair, blue hair, black hair, blue eyes, cleavage, large breasts, dress, skirt, maid, wide mouth, thick lips, teeth, empty eyes, sanpaku, angry, glasses' },
@@ -76,7 +74,16 @@
         neg: '1girl, breasts, feminine, shota, baby face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, blush, middle-aged, facial hair, glasses' },
     ],
   };
-  DEFAULTS.style = 's-airy-a'; DEFAULTS.chars = ['c-kairen-like']; DEFAULTS.rev = 7;
+  /* 투샷용 짧은 글: V4.5는 기본+캐릭터를 합쳐 512토큰까지만 읽음 */
+  DEFAULTS.duo = {
+    's-airy-a': { p: '1boy, 1girl, 1.2::artist:choo_hye_yeon::, year 2024, year 2025, upper body, straight-on, facing viewer, heads at similar height, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, detailed line, detailed hair, very aesthetic, masterpiece, no text',
+      n: 'nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, multiple views, logo, watermark, low quality, bad anatomy, bad hands, bad proportions, 3::makeup::, 1.3::heavy shading, dark, painterly, 3d, realistic, retro artstyle::, multiple boys, multiple girls, size difference, giant, cropped head, blurry' },
+    'c-kairen-like': { p: 'boy, adult, 1.2::handsome, sculpted face, elegant::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, straight eyebrows, 1.3::black eyes, eye highlights::, almond eyes, long straight nose, thin lips, closed mouth, defined jawline, slim, broad shoulders, cool gaze, black military uniform, high collar, silver embroidery, silver frogging, epaulettes',
+      n: 'girl, brown hair, brown eyes, green eyes, grey eyes, half-closed eyes, empty eyes, small pupils, thick eyebrows, wavy hair, pompadour, muscular, bara, bulky, smirk, smile, old, middle-aged, facial hair, bowtie' },
+    'c-erena-like': { p: 'girl, adult, young woman, 1.2::cute, lovely, pretty face::, pale skin, 1.2::brown hair::, 1.5::bob cut, short bob::, chin-length hair, straight hair, swept bangs, 1.3::round eyes, large eyes::, eye highlights, 1.2::brown eyes::, thin eyebrows, small nose, smile, open mouth, slender, flat chest, black tailcoat, black vest, white shirt, white bowtie, arms behind back',
+      n: 'boy, child, loli, blue hair, black hair, black eyes, 1.3::long hair, curly hair, curled ends, wavy hair, hair bun::, forehead, no bangs, droopy eyes, half-closed eyes, tsurime, mole, large breasts, skirt, military uniform, epaulettes' },
+  };
+  DEFAULTS.style = 's-airy-a'; DEFAULTS.chars = ['c-kairen-like']; DEFAULTS.rev = 8;
 
   /* ---------- 저장 ---------- */
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -119,6 +126,10 @@
       if (S.rev < 7) {
         for (const k of ['styles', 'charList']) for (const x of S[k]) { const d = DEFAULTS[k].find((y) => y.id === x.id); if (d) { x.name = d.name; } }
         S.rev = 7;
+      }
+      if (S.rev < 8) { // 투샷은 두 명을 고르면 자동으로 바뀌므로 따로 둔 작태를 정리
+        S.styles = S.styles.filter((x) => x.id !== 's-airy-duo'); if (S.style === 's-airy-duo') S.style = 's-airy-a';
+        S.rev = 8;
         localStorage.setItem(KEY, JSON.stringify(S));
       }
     }
@@ -126,8 +137,23 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('저장하지 못했어요: ' + e.message, true); return false; }
   }
-  const curStyle = () => S.styles.find((s) => s.id === S.style) || null;
-  const curChars = () => S.chars.map((id) => S.charList.find((c) => c.id === id)).filter(Boolean);
+  const rawStyle = () => S.styles.find((s) => s.id === S.style) || null;
+  const short = (x) => { const d = (S.duoNet || DEFAULTS.duo)[x.id]; if (!d) return null; const o = [...DEFAULTS.styles, ...DEFAULTS.charList].find((y) => y.id === x.id), g = sig(x); return (S.synced || {})[x.id] === g || (o && sig(o) === g) ? d : null; }; // 직접 고친 항목은 고친 글 그대로
+  const curStyle = () => { const st = rawStyle(); if (!st || !pose()) return st; const d = short(st), tall = st.height > st.width; return { ...st, ...(d ? { base: d.p, neg: d.n } : {}), width: tall ? st.height : st.width, height: tall ? st.width : st.height }; };
+  /* 투샷 포즈: 남녀 둘을 골랐을 때만. 맞지 않는 태그(정면, 뒷짐 등)는 빼고 넣음 */
+  const FRONT = ['straight-on', 'facing viewer', 'looking at viewer'], SIDE = ['three-quarter view', 'from side', 'profile', 'looking away', 'head tilt', 'leaning'];
+  const POSES = {
+    side: { name: '나란히', base: 'couple, side by side' },
+    arm: { name: '어깨 감싸기', base: 'couple, arm around shoulder', boy: 'source#arm around shoulder', girl: 'target#arm around shoulder', drop: ['arms behind back'], dropN: ['leaning', 'head tilt'] },
+    hands: { name: '손잡기', base: 'couple, side by side, holding hands', boy: 'mutual#holding hands', girl: 'mutual#holding hands', drop: ['arms behind back'] },
+    face: { name: '마주 보기', base: 'couple, facing another, eye contact', boy: 'mutual#looking at another', girl: 'mutual#looking at another', drop: FRONT, dropN: SIDE, dropB: FRONT },
+  };
+  const dropTags = (t, list) => (list || []).reduce((x, k) => x.replace(new RegExp('(^|,|::)\\s*' + k + '\\s*(?=,|::|$)', 'gi'), (m, a) => (a === ',' ? '' : a)), t)
+    .replace(/-?\d[\d.]*::\s*::/g, '').replace(/(\d::)\s*,\s*/g, '$1').replace(/(,\s*){2,}/g, ', ').replace(/^[\s,]+|[\s,]+$/g, '');
+  const rawChars = () => S.chars.map((id) => S.charList.find((c) => c.id === id)).filter(Boolean);
+  const pose = () => { const g = rawChars().map((c) => gender(c.prompt)); return g.length === 2 && g.includes('boy') && g.includes('girl') ? POSES[S.pose] || POSES.side : null; };
+  const curChars = () => { const o = pose(); return rawChars().map((c) => { if (!o) return c; const d = short(c); if (d) c = { ...c, prompt: d.p, neg: d.n }; const add = o[gender(c.prompt)]; return { ...c, prompt: [dropTags(c.prompt, o.drop), add].filter(Boolean).join(', '), neg: dropTags(c.neg, o.dropN) }; }); };
+  const spot = (i, n) => ({ x: n === 2 ? (i ? 0.7 : 0.3) : 0.5, y: 0.5 });
 
   const gender = (t) => (/(^|,|\s)(1?girl|female)\b/i.test(t) ? 'girl' : /(^|,|\s)(1?boy|male)\b/i.test(t) ? 'boy' : '');
   /* 고른 캐릭터에 맞춰 1boy/1girl/solo를 맞춘 기본 프롬프트 */
@@ -142,6 +168,13 @@
         if (/^1 ?(boy|girl)$/i.test(t)) { if (done) return ''; done = true; return [w('boy'), w('girl')].filter(Boolean).join(', '); }
         return g.length > 1 && /^(solo|solo focus|portrait)$/i.test(t) ? '' : t;
       }).filter(Boolean).join(', ');
+    }
+    const o = pose();
+    if (o) {
+      b = dropTags(b, o.dropB); const have = new Set(b.split(/,|::/).map((t) => t.trim()));
+      const add = o.base.split(', ').filter((t) => !have.has(t)).join(', ');
+      if (o !== POSES.side) b = dropTags(b, ['standing together', ...(o.base.includes('side by side') ? [] : ['side by side'])]);
+      if (add) b = b.replace(/^((?:1boy|1girl)(?:, (?:1boy|1girl))?)/, '$1, ' + add);
     }
     return b;
   }
@@ -193,17 +226,19 @@
     const chars = curChars();
     const isNew = !out.action || out.action === 'generate';
     const oldP = p.v4_prompt || {}, oldN = p.v4_negative_prompt || {};
-    const mid = () => [{ x: 0.5, y: 0.5 }];
+    const n2 = chars.length, seen = (((oldP.caption || {}).char_captions) || []).map((c) => (c.centers || [])[0]);
+    const own = oldP.use_coords && seen.length === n2 && seen.every(Boolean) && seen.some((c) => c.x !== seen[0].x || c.y !== seen[0].y); // 화면에서 직접 정한 위치는 그대로
+    const at = (i) => (own ? { x: seen[i].x, y: seen[i].y } : spot(i, n2)), coords = own || n2 === 2;
     const edited = screenEdit(req, base, st, chars);
     if (!edited) {
     out.input = base;
     if ('prompt' in p) p.prompt = base;
     p.negative_prompt = st.neg;
     if ('uc' in p) p.uc = st.neg;
-    p.v4_prompt = Object.assign({}, oldP, { caption: { base_caption: base, char_captions: chars.map((c) => ({ char_caption: c.prompt, centers: mid() })) }, use_coords: false, use_order: oldP.use_order ?? true });
-    p.v4_negative_prompt = Object.assign({}, oldN, { caption: { base_caption: st.neg, char_captions: chars.map((c) => ({ char_caption: c.neg, centers: mid() })) } });
-    p.characterPrompts = chars.map((c) => ({ prompt: c.prompt, uc: c.neg, center: { x: 0.5, y: 0.5 }, enabled: true }));
-    if ('use_coords' in p) p.use_coords = false;
+    p.v4_prompt = Object.assign({}, oldP, { caption: { base_caption: base, char_captions: chars.map((c, i) => ({ char_caption: c.prompt, centers: [at(i)] })) }, use_coords: coords, use_order: oldP.use_order ?? true });
+    p.v4_negative_prompt = Object.assign({}, oldN, { caption: { base_caption: st.neg, char_captions: chars.map((c, i) => ({ char_caption: c.neg, centers: [at(i)] })) } });
+    p.characterPrompts = chars.map((c, i) => ({ prompt: c.prompt, uc: c.neg, center: at(i), enabled: true }));
+    if ('use_coords' in p) p.use_coords = coords;
     }
     p.steps = st.steps; p.scale = st.scale; p.cfg_rescale = st.rescale; p.sampler = st.sampler; p.noise_schedule = st.noise;
     if ('skip_cfg_above_sigma' in p) p.skip_cfg_above_sigma = null;
@@ -302,11 +337,11 @@
   const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
   const crc = (u) => { let c = 0xffffffff; for (const b of u) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
   async function presetPng() {
-    const st = curStyle(), cs = curChars(), mid = [{ x: 0.5, y: 0.5 }];
+    const st = curStyle(), cs = curChars();
     const base = fullBase();
     const c = { prompt: base, steps: st.steps, height: st.height, width: st.width, scale: st.scale, uncond_scale: 0, cfg_rescale: st.rescale, n_samples: 1, noise_schedule: st.noise, sampler: st.sampler, legacy_v3_extend: false, uc: st.neg, request_type: 'PromptGenerateRequest',
-      v4_prompt: { caption: { base_caption: base, char_captions: cs.map((x) => ({ char_caption: x.prompt, centers: mid })) }, use_coords: false, use_order: true, legacy_uc: false },
-      v4_negative_prompt: { caption: { base_caption: st.neg, char_captions: cs.map((x) => ({ char_caption: x.neg, centers: mid })) }, use_coords: false, use_order: false, legacy_uc: false } };
+      v4_prompt: { caption: { base_caption: base, char_captions: cs.map((x, i) => ({ char_caption: x.prompt, centers: [spot(i, cs.length)] })) }, use_coords: cs.length === 2, use_order: true, legacy_uc: false },
+      v4_negative_prompt: { caption: { base_caption: st.neg, char_captions: cs.map((x, i) => ({ char_caption: x.neg, centers: [spot(i, cs.length)] })) }, use_coords: false, use_order: false, legacy_uc: false } };
     if (st.seed !== null) c.seed = st.seed;
     const hash = Object.keys(KNOWN_SOURCE).find((k) => KNOWN_SOURCE[k] === st.model);
     const info = { Title: 'NAI preset', Description: base, Software: 'NovelAI', Source: 'NovelAI Diffusion ' + (/4-5/.test(st.model) ? 'V4.5' : 'V5') + (hash ? ' ' + hash : ''), Comment: JSON.stringify(c).replace(/[\u0080-\uffff]/g, (x) => '\\u' + x.charCodeAt(0).toString(16).padStart(4, '0')) };
@@ -323,7 +358,7 @@
     const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
   }
   let filled = '', filling = false, again = false;
-  const combo = () => { const st = curStyle(); return st ? JSON.stringify([fullBase(), st.neg, st.model, curChars().map((c) => [c.prompt, c.neg])]) : ''; };
+  const combo = () => { const st = curStyle(); return st ? JSON.stringify([fullBase(), st.neg, st.model, st.width, curChars().map((c) => [c.prompt, c.neg])]) : ''; };
   const shown = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
   function importBox() {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -569,6 +604,7 @@
     lastPull = Date.now();
     let j; try { const r = await realFetch.call(window, SITE + 'presets.json?t=' + lastPull, { cache: 'no-store', credentials: 'omit' }); if (!r.ok) return; j = await r.json(); } catch (e) { return; }
     if (/^\d+\.\d+\.\d+$/.test(j.version || '') && later(j.version, VERSION)) newer = j.version;
+    const okDuo = j.duo && typeof j.duo === 'object' && Object.values(j.duo).every((d) => d && typeof d.p === 'string' && typeof d.n === 'string'); if (okDuo) S.duoNet = j.duo;
     S.synced = S.synced || {}; const removed = S.removed || []; let added = 0;
     for (const [k, clean, re] of [['styles', cleanStyle, /^s-[\w-]{1,40}$/], ['charList', cleanChar, /^c-[\w-]{1,40}$/]]) {
       for (const o of [...(Array.isArray(j[k]) ? j[k] : [])].reverse()) {
@@ -606,6 +642,7 @@
   .now{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #343a66;border-radius:12px;margin-bottom:10px;background:#191c3a}.now.on{border-color:#f3e6a8}.now div,.pick div{min-width:0;flex:1}.now b,.now span,.now small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now b{font-size:16px}.now span{color:#d9dbf0}.now small{color:#a9add0;font-size:12px;margin-top:2px}
   .th{flex:none;width:44px;height:55px;border-radius:7px;object-fit:cover;background:#2b3060;color:#f3e6a8;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px;text-transform:uppercase}.now .th{width:60px;height:75px}.pick{display:flex;align-items:center;gap:10px}
   .upd{display:block;text-align:center;background:#f3e6a8;color:#1b1d33;font-weight:700;border-radius:10px;padding:12px;margin-bottom:12px;text-decoration:none}.drop{display:block;width:100%;padding:14px 8px;border:2px dashed #6e77b8;background:#191c3a;border-radius:12px;text-align:center}.drop b{display:block;font-size:16px;color:#f3e6a8}.drop span{color:#c5c8e4;font-size:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .pose{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.pose button[aria-pressed=true]{border-color:#f3e6a8;background:#2c2d4a}.pose button[aria-pressed=true]::before{content:'✓ ';color:#f3e6a8}
   details{border-top:1px solid #2a2f56;margin-top:14px;padding-top:4px}summary{cursor:pointer;padding:10px 0;color:#c5c8e4;font-size:14px}summary:focus-visible{outline:2px solid #f3e6a8}
   .pb{margin:0 0 12px}.pb div{display:flex;align-items:center;justify-content:space-between}.pb b{font-size:13px}.pb button{min-height:32px;padding:4px 10px;font-size:13px}.pb p,.peek{margin:6px 0 0;background:#0c0e20;border-radius:8px;padding:9px 10px;font-size:13px;line-height:1.5;max-height:110px;overflow:auto;overflow-wrap:anywhere;color:#d9dbf0;user-select:text}
   .big{display:flex;gap:14px;align-items:flex-start}.big>div{flex:1;min-width:0}.big .th{width:84px;height:105px;font-size:30px}.sub{display:block;color:#a9add0;font-size:12px;margin-top:6px}
@@ -648,6 +685,7 @@
     ${st ? `<details><summary>프롬프트 보기·복사</summary>${block('기본 프롬프트', fullBase())}${block('원치 않는 콘텐츠', st.neg)}${cs.map((c) => block(esc(c.name), c.prompt) + block(esc(c.name) + ' 원치 않는 콘텐츠', c.neg)).join('')}</details>` : ''}
         <h3>작태</h3>${groups(S.styles, (x) => x.id === S.style, styleRow)}
     <h3>캐릭터</h3><p class="hint" style="margin-top:-4px">누르면 그 캐릭터로 바뀌어요. 둘을 같이 그리려면 '+ 같이'를 누르세요.</p>${groups(S.charList, (x) => S.chars.includes(x.id), charRow)}
+    ${pose() ? `<h3>투샷 포즈</h3><p class="hint" style="margin-top:-4px">가로 화면과 투샷용 짧은 프롬프트로 자동으로 바뀌어요. 먼저 고른 사람이 왼쪽에 서요.</p><div class="pose">${Object.entries(POSES).map(([k, o]) => `<button data-a="pose" data-id="${k}" aria-pressed="${pose() === o}">${o.name}</button>`).join('')}</div>` : ''}
     <div class="two"><button data-a="new-char">캐릭터 직접 쓰기</button><button data-a="new-style">작태 직접 쓰기</button></div>
     <h3>더할 태그</h3><input id="extra" aria-label="더할 태그" value="${esc(S.extra)}" placeholder="배경, 포즈 등. 예: sitting, library">
     <details><summary>백업하고 옮기기</summary><p class="hint">전체를 복사해서 다른 기기의 '복사한 글 넣기'로 넣으면 그대로 옮겨져요.</p><button data-a="copy">전체 복사하기</button></details>
@@ -689,6 +727,7 @@
     else if (a === 'toggle') { S.on = !S.on; save(); if (S.on && small()) open = false; render(); if (S.on) await applyNow(); else toast('꺼짐'); return; }
     else if (a === 'style') { S.style = id; save(); render(); if (S.on) await applyNow(); return; }
     else if (a === 'char') { S.chars = S.chars.length === 1 && S.chars[0] === id ? [] : [id]; save(); render(); if (S.on) await applyNow(); return; }
+    else if (a === 'pose') { S.pose = id; save(); render(); if (S.on) await applyNow(); return; }
     else if (a === 'char-add') { S.chars = [...S.chars, id]; save(); render(); if (S.on) await applyNow(); return; }
     else if (a === 'char-del') { S.chars = S.chars.filter((x) => x !== id); save(); render(); if (S.on) await applyNow(); return; }
     else if (a === 'edit-style') view = { edit: 'style', id };

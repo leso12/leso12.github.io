@@ -1,6 +1,6 @@
 {
- "version": "1.9.0",
- "news": 10,
+ "version": "1.10.0",
+ "news": 11,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -21,21 +21,6 @@
    "height": 1216,
    "seed": null,
    "base": "1boy, solo, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text",
-   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, 1.3::heavy shading, dark, painterly, 3d::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry"
-  },
-  {
-   "id": "s-airy-duo",
-   "name": "투샷 추혜연 맑게 (최신)",
-   "model": "nai-diffusion-4-5-full",
-   "steps": 28,
-   "scale": 6,
-   "rescale": 0.6,
-   "sampler": "k_euler_ancestral",
-   "noise": "karras",
-   "width": 1216,
-   "height": 832,
-   "seed": null,
-   "base": "1boy, 1girl, couple, side by side, standing together, height difference, artist:choo_hye_yeon, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, 1.3::heavy shading, dark, painterly, 3d::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry"
   },
   {
@@ -124,8 +109,8 @@
   {
    "id": "c-erena-like",
    "name": "에레나 (최신)",
-   "prompt": "girl, adult, young woman, 1.3::beautiful, pretty face, elegant::, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.3::brown hair::, 1.3::short hair, chin-length hair, bob cut, inward curled hair::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.3::round eyes, large eyes::, 1.2::beautiful detailed eyes, detailed iris, eye highlights::, 0.4::tareme::, 1.2::brown eyes::, eyelashes, thin eyebrows, small nose, 1.1::smile::, 0.8::open mouth::, soft expression, slender, flat chest, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arms behind back",
-   "neg": "1.2::boy, male::, child, loli, 1.2::droopy eyes, half-closed eyes, sleepy, narrow eyes::, 1.2::tsurime, cat eyes, winged eyeliner::, three-quarter view, from side, profile, looking away, head tilt, leaning, cowboy shot, close-up, 1.4::long hair, medium hair, shoulder-length hair, wavy hair::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, uneven eyes, 1.3::mole, mole under eye, mole under mouth::, eyeshadow, red eyelids, heavy blush, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses"
+   "prompt": "girl, adult, young woman, 1.3::beautiful, pretty face, elegant::, pale skin, 1.3::straight-on, facing viewer::, upper body, looking at viewer, 1.3::brown hair::, 1.5::bob cut, short bob::, 1.3::short hair, chin-length hair, straight hair, rounded ends::, 1.1::swept bangs, thick bangs, hair between eyes::, hair tucked behind one ear, shiny hair, 1.3::round eyes, large eyes::, 1.2::beautiful detailed eyes, detailed iris, eye highlights::, 0.4::tareme::, 1.2::brown eyes::, eyelashes, thin eyebrows, small nose, 1.1::smile::, 0.8::open mouth::, soft expression, slender, flat chest, black tailcoat, black vest, white shirt, wing collar, white bowtie, long sleeves, arms behind back",
+   "neg": "1.2::boy, male::, child, loli, 1.2::droopy eyes, half-closed eyes, sleepy, narrow eyes::, 1.2::tsurime, cat eyes, winged eyeliner::, three-quarter view, from side, profile, looking away, head tilt, leaning, cowboy shot, close-up, 1.4::long hair, medium hair, shoulder-length hair, wavy hair, curly hair, curled ends, hair bun, low bun, updo::, 1.3::two-tone hair, colored inner hair, multicolored hair, pink hair, blonde hair::, blue eyes, uneven eyes, 1.3::mole, mole under eye, mole under mouth::, eyeshadow, red eyelids, heavy blush, medium breasts, large breasts, cleavage, dress, skirt, maid, large bow, neck ribbon, teeth, empty eyes, sanpaku, angry, glasses"
   },
   {
    "id": "c-erena",
@@ -151,5 +136,19 @@
    "prompt": "boy, adult, mature male, male focus, handsome, dark navy hair, short hair, parted bangs, swept bangs, straight eyebrows, 1.2::black eyes::, detailed eyes, eye highlights, eyelashes, straight nose, defined jawline, broad shoulders, cool gaze, expressionless, closed mouth, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
    "neg": "1girl, breasts, feminine, shota, baby face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, blush, middle-aged, facial hair, glasses"
   }
- ]
+ ],
+ "duo": {
+  "s-airy-a": {
+   "p": "1boy, 1girl, 1.2::artist:choo_hye_yeon::, year 2024, year 2025, upper body, straight-on, facing viewer, heads at similar height, light grey background, simple background, 1.3::clean thin lineart, flat color, light shading::, pale colors, bright, soft lighting, best quality, detailed line, detailed hair, very aesthetic, masterpiece, no text",
+   "n": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, multiple views, logo, watermark, low quality, bad anatomy, bad hands, bad proportions, 3::makeup::, 1.3::heavy shading, dark, painterly, 3d, realistic, retro artstyle::, multiple boys, multiple girls, size difference, giant, cropped head, blurry"
+  },
+  "c-kairen-like": {
+   "p": "boy, adult, 1.2::handsome, sculpted face, elegant::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, straight eyebrows, 1.3::black eyes, eye highlights::, almond eyes, long straight nose, thin lips, closed mouth, defined jawline, slim, broad shoulders, cool gaze, black military uniform, high collar, silver embroidery, silver frogging, epaulettes",
+   "n": "girl, brown hair, brown eyes, green eyes, grey eyes, half-closed eyes, empty eyes, small pupils, thick eyebrows, wavy hair, pompadour, muscular, bara, bulky, smirk, smile, old, middle-aged, facial hair, bowtie"
+  },
+  "c-erena-like": {
+   "p": "girl, adult, young woman, 1.2::cute, lovely, pretty face::, pale skin, 1.2::brown hair::, 1.5::bob cut, short bob::, chin-length hair, straight hair, swept bangs, 1.3::round eyes, large eyes::, eye highlights, 1.2::brown eyes::, thin eyebrows, small nose, smile, open mouth, slender, flat chest, black tailcoat, black vest, white shirt, white bowtie, arms behind back",
+   "n": "boy, child, loli, blue hair, black hair, black eyes, 1.3::long hair, curly hair, curled ends, wavy hair, hair bun::, forehead, no bangs, droopy eyes, half-closed eyes, tsurime, mole, large breasts, skirt, military uniform, epaulettes"
+  }
+ }
 }
