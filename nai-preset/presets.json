@@ -1,6 +1,6 @@
 {
- "version": "1.13.0",
- "news": 32,
+ "version": "1.14.0",
+ "news": 33,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -24,34 +24,34 @@
    "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, 1.3::heavy shading, dark, painterly, 3d::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry"
   },
   {
-   "id": "s-airy-b",
-   "name": "섞은 작태 맑게 (최신)",
+   "id": "s-thigh-a",
+   "name": "허벅지 투샷 · 지금 채색",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 6,
-   "rescale": 0.6,
+   "rescale": 0.4,
    "sampler": "k_euler_ancestral",
    "noise": "karras",
    "width": 832,
    "height": 1216,
    "seed": null,
-   "base": "1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text",
-   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, 1.3::heavy shading, dark, painterly, 3d::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry"
+   "base": "1boy, 1girl, couple, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.3::cowboy shot, thighs up::, standing close together, filling the frame, 1.2::height difference::, rose garden, soft sunlight, dappled light, blurry background, best quality, 1.2::detailed face, detailed eyes::, detailed line, intricate details, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls, 1.3::full body, feet, wide shot, far away::, simple face, same height, chibi, size mismatch, white background, flat color, dull colors"
   },
   {
-   "id": "s-full-22",
-   "name": "전신 투샷 · 시험 22",
+   "id": "s-thigh-w",
+   "name": "허벅지 투샷 · 다채로운 수채화",
    "model": "nai-diffusion-4-5-full",
    "steps": 28,
    "scale": 6,
-   "rescale": 0.6,
+   "rescale": 0.2,
    "sampler": "k_euler_ancestral",
    "noise": "karras",
-   "width": 1024,
-   "height": 1024,
+   "width": 832,
+   "height": 1216,
    "seed": null,
-   "base": "1boy, 1girl, couple, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, white background, 1.4::full body, wide shot::, standing side by side, 1.3::height difference, her head reaches just below his chin::, best quality, detailed face, detailed line, very aesthetic, masterpiece, no text",
-   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls, 1.4::upper body, cowboy shot, close-up, cropped legs, feet out of frame::, same height, chibi, size mismatch"
+   "base": "1boy, 1girl, couple, 0.9::artist:choo_hye_yeon::, 0.7::artist:soybean_(hisoybean)::, 0.8::artist:mery_(yangmalgage)::, artist:bannri, 1.2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, 1.3::cowboy shot, thighs up::, standing close together, filling the frame, 1.2::height difference::, 1.3::watercolor (medium), colorful, wet watercolor wash::, 1.1::pastel pink, sky blue and lavender shadows::, thin delicate lineart, translucent light, pastel flowers, loose watercolor background, best quality, 1.2::detailed face, detailed eyes::, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls, 1.3::full body, feet, wide shot, far away::, simple face, same height, chibi, size mismatch, 1.4::rainbow hair, multicolored hair, gradient hair::, 1.3::realistic, 3d, thick paint::, thick outlines, dull colors"
   },
   {
    "id": "s-mix-22",
@@ -307,6 +307,36 @@
    "seed": null,
    "base": "1girl, solo, 0.8::artist:choo_hye_yeon::, 0.5::artist:mgmg 1012::, -3::artist collaboration::, year 2024, year 2025, upper body, 1.2::blue sky, cumulonimbus cloud, day, outdoors::, cyan theme, 1.5::red lineart, colored lineart, thin delicate lineart::, 1.4::flat color, limited palette, pale color::, 1.1::hatching (texture)::, pale pink skin, light blue shadows, high key, best quality, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "1.5::black outlines, thick outlines, black shadows, high contrast::, 1.4::gradient, glossy, shiny hair, soft shading, airbrushed::, 1.3::realistic, 3d, painterly, thick paint::, 1.2::monochrome, greyscale, dark, neon, purple theme::, nsfw, lowres, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, multiple views, bad anatomy, bad hands, extra digits, watermark, logo, text"
+  },
+  {
+   "id": "s-airy-b",
+   "name": "옛날 · 섞은 작태 맑게 (최신)",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 6,
+   "rescale": 0.61,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "seed": null,
+   "base": "1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, 1.3::heavy shading, dark, painterly, 3d::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry"
+  },
+  {
+   "id": "s-full-22",
+   "name": "옛날 · 전신 투샷 · 시험 22",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 6,
+   "rescale": 0.61,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 1024,
+   "height": 1024,
+   "seed": null,
+   "base": "1boy, 1girl, couple, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni::, -5::artist collaboration::, year 2025, -3::multiple views::, white background, 1.4::full body, wide shot::, standing side by side, 1.3::height difference, her head reaches just below his chin::, best quality, detailed face, detailed line, very aesthetic, masterpiece, no text",
+   "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, watermark, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry, multiple girls, 1.4::upper body, cowboy shot, close-up, cropped legs, feet out of frame::, same height, chibi, size mismatch"
   },
   {
    "id": "s-mix-12",
@@ -618,14 +648,14 @@
   },
   {
    "id": "c-kairen-full",
-   "name": "카이런 전신",
-   "prompt": "boy, 1.2::young man in his late 20s::, 1.3::very tall, muscular, broad shoulders, long legs::, 1.2::handsome, sculpted face::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, 1.2::thick eyebrows::, 1.1::eyebrows slanting upward::, 1.3::black eyes::, 1.2::large irises, irises touching lower eyelids::, soft shadow around eyes, long straight nose, closed mouth, cold expression, looking at viewer, black military uniform, high collar, silver embroidery, epaulettes, black trousers, black knee boots",
+   "name": "카이런 투샷용",
+   "prompt": "boy, 1.2::young man in his late 20s::, 1.3::very tall, muscular, broad shoulders::, 1.3::handsome, sculpted face::, pale skin, 1.2::dark navy hair::, short layered hair, parted bangs, 1.2::thick eyebrows::, 1.1::eyebrows slanting upward::, 1.3::black eyes::, 1.2::large irises, irises touching lower eyelids::, eye highlights, soft shadow around eyes, eyelashes, long straight nose, closed mouth, cold expression, looking at viewer, black military uniform, high collar, ornate silver embroidery, silver aiguillette, epaulettes, black trousers",
    "neg": "girl, brown hair, dress, 1.3::long face, gaunt, middle-aged, old::, 1.2::teenage, boyish, shota, short stature::, skinny, bara, bulky, thin eyebrows, half-closed eyes, sleepy, tired, empty eyes, round eyes, 1.5::sanpaku, sclera visible below iris, small irises, small pupils, upturned eyes::, 1.4::brown eyes, green eyes, blue eyes, grey eyes::, hair over eyes, 1.4::smile, smirk::, 1.3::glaring, angry, evil, furrowed brow::, blush, facial hair, bowtie, coat, cape"
   },
   {
    "id": "c-erena-full",
-   "name": "에레나 전신 · 흰 원피스",
-   "prompt": "girl, 1.2::adult woman in her mid 20s::, 1.2::petite, slender, slim waist::, large breasts, 1.2::lovely, pretty face::, pale skin, 1.3::brown hair::, 1.5::bob cut, short bob::, swept bangs, round eyes, detailed eyes, 1.4::brown eyes::, thin eyebrows, 1.1::gentle smile::, light blush, looking at viewer, 1.4::white dress::, short sleeves, modest neckline, knee-length flowing skirt, white low heels, hands clasped in front",
+   "name": "에레나 투샷용 · 흰 원피스",
+   "prompt": "girl, 1.3::adult woman in her mid 20s::, slender, graceful, slim waist, 1.2::lovely, pretty face::, pale skin, 1.3::brown hair::, 1.5::bob cut, short bob::, swept bangs, round eyes, 1.2::detailed eyes, eye highlights::, 1.4::brown eyes::, eyelashes, thin eyebrows, 1.1::gentle smile::, light blush, looking at viewer, 1.4::white dress::, layered chiffon, lace trim, short sleeves, modest neckline, hands clasped in front",
    "neg": "boy, 1.4::child, loli, childlike proportions::, tall, muscular, plump, wide hips, blue hair, black hair, 1.4::black eyes, red eyes, orange eyes::, two-tone hair, gradient hair, pink hair, 1.4::long hair, medium hair, curly hair, wavy hair, hair bun::, blunt bangs, half-closed eyes, tsurime, mole, 1.3::cleavage, see-through, lingerie, underwear, short dress::, black dress, tailcoat, suit, military uniform, epaulettes, bowtie, gloves, veil"
   },
   {
