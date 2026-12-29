@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.3.0
+// @version      1.4.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -34,6 +34,9 @@
   const DEFAULTS = {
     on: false, style: 's-bannri', chars: ['c-kairen'], extra: '',
     styles: [
+      { id: 's-choo', name: 'choo_hye_yeon', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
+        base: '1boy, solo, artist:choo_hye_yeon, year 2024, year 2025, plain white background, straight-on, portrait, best quality, perfect anatomy, detailed line, detailed hair' + Q45,
+        neg: UC45 + 'low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry' },
       { id: 's-bannri', name: 'bannri·bloodybeni', model: 'nai-diffusion-4-5-full', steps: 28, scale: 6, rescale: 0.6, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: '1boy, solo, 0.1::artist:tobo_katsuo::, 0.7::artist:soybean_(hisoybean)::, artist:raineemeow, artist:mery_(yangmalgage), artist:m_m_pb, artist:honnryou hanaru, 1.2::artist:bannri, artist:etceteraart::, 2::artist:bloodybeni, ::, solo artist, -5::artist collaboration::, -5::unfinished::, year 2024, year 2025, -3::multiple views::, -1::head framed out, hair framed out,::, plain white background, portrait, best quality, perfect anatomy, detailed line, detailed hair' + Q45,
         neg: UC45 + 'low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry' },
@@ -53,7 +56,7 @@
         neg: '1girl, breasts, feminine, shota, baby face, small pupils, sanpaku, grey eyes, blue eyes, brown eyes, angry, glaring, smile, blush, middle-aged, facial hair, glasses' },
     ],
   };
-  DEFAULTS.style = 's-badnick'; DEFAULTS.chars = ['c-kairen-light']; DEFAULTS.rev = 2;
+  DEFAULTS.style = 's-choo'; DEFAULTS.chars = ['c-kairen-light']; DEFAULTS.rev = 3;
 
   /* ---------- 저장 ---------- */
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -63,9 +66,14 @@
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved && Array.isArray(saved.styles) && Array.isArray(saved.charList)) {
       S = Object.assign(clone(DEFAULTS), saved, { rev: saved.rev || 1 });
-      if (S.rev < 2) { // 1.1에서 추가된 기본 항목을 한 번만 넣고 골라 둠
-        for (const [k, id] of [['styles', 's-badnick'], ['charList', 'c-kairen-light']]) if (!S[k].some((x) => x.id === id)) S[k].push(clone(DEFAULTS[k].find((x) => x.id === id)));
-        S.style = 's-badnick'; S.chars = ['c-kairen-light']; S.rev = 2;
+      if (S.rev < 3) { // 새 기본 항목을 한 번만 넣고 골라 둠
+        const add = (k, id) => { if (!S[k].some((x) => x.id === id)) S[k].unshift(clone(DEFAULTS[k].find((x) => x.id === id))); };
+        if (S.rev < 2) { add('styles', 's-badnick'); add('charList', 'c-kairen-light'); }
+        const had = S.styles.find((x) => /choo_hye_yeon/.test(x.base));
+        if (!had) add('styles', 's-choo');
+        S.style = had ? had.id : 's-choo';
+        if (!S.chars.length) { add('charList', 'c-kairen-light'); S.chars = ['c-kairen-light']; }
+        S.rev = 3;
         localStorage.setItem(KEY, JSON.stringify(S));
       }
     }
@@ -212,6 +220,45 @@
       if (b) b.click(); else return manual();
     }
     toast('켰어요 · 모델 ' + want);
+  }
+
+  /* ---------- NovelAI 화면 칸에 채우기: 프롬프트를 담은 PNG를 NovelAI의 불러오기 기능에 건넴 ---------- */
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (u) => { let c = 0xffffffff; for (const b of u) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  async function presetPng() {
+    const st = curStyle(), cs = curChars(), mid = [{ x: 0.5, y: 0.5 }];
+    const base = [st.base.trim().replace(/,\s*$/, ''), S.extra.trim().replace(/,\s*$/, '')].filter(Boolean).join(', ');
+    const c = { prompt: base, steps: st.steps, height: st.height, width: st.width, scale: st.scale, uncond_scale: 0, cfg_rescale: st.rescale, n_samples: 1, noise_schedule: st.noise, sampler: st.sampler, legacy_v3_extend: false, uc: st.neg, request_type: 'PromptGenerateRequest',
+      v4_prompt: { caption: { base_caption: base, char_captions: cs.map((x) => ({ char_caption: x.prompt, centers: mid })) }, use_coords: false, use_order: true, legacy_uc: false },
+      v4_negative_prompt: { caption: { base_caption: st.neg, char_captions: cs.map((x) => ({ char_caption: x.neg, centers: mid })) }, use_coords: false, use_order: false, legacy_uc: false } };
+    if (st.seed !== null) c.seed = st.seed;
+    const hash = Object.keys(KNOWN_SOURCE).find((k) => KNOWN_SOURCE[k] === st.model);
+    const info = { Title: 'NAI preset', Description: base, Software: 'NovelAI', Source: 'NovelAI Diffusion ' + (/4-5/.test(st.model) ? 'V4.5' : 'V5') + (hash ? ' ' + hash : ''), Comment: JSON.stringify(c).replace(/[\u0080-\uffff]/g, (x) => '\\u' + x.charCodeAt(0).toString(16).padStart(4, '0')) };
+    const cv = document.createElement('canvas'); cv.width = 208; cv.height = 304;
+    const x = cv.getContext('2d'); x.fillStyle = '#1d2145'; x.fillRect(0, 0, 208, 304); x.fillStyle = '#f3e6a8'; x.font = 'bold 18px sans-serif'; x.textAlign = 'center'; x.fillText('NAI 프리셋', 104, 145); x.font = '13px sans-serif'; x.fillText(st.name.slice(0, 24), 104, 170);
+    const png = new Uint8Array(await (await new Promise((ok) => cv.toBlob(ok, 'image/png'))).arrayBuffer());
+    const chunks = Object.entries(info).map(([k, v]) => {
+      const d = new TextEncoder().encode('tEXt' + k + '\0' + v.replace(/[^\x20-\x7e]/g, '?')), o = new Uint8Array(d.length + 8), w = new DataView(o.buffer);
+      w.setUint32(0, d.length - 4); o.set(d, 4); w.setUint32(d.length + 4, crc(d)); return o;
+    });
+    return new File([png.subarray(0, 33), ...chunks, png.subarray(33)], 'nai-preset-' + (st.name.replace(/[^\w가-힣]+/g, '_') || 'style') + '.png', { type: 'image/png' });
+  }
+  function savePng(f) {
+    const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+  }
+  async function fillScreen() {
+    if (!curStyle()) return toast('작태를 먼저 골라 주세요.', true);
+    const f = await presetPng(); open = false; render(); await wait(60);
+    const before = document.querySelectorAll('body *').length;
+    const at = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2) || document.body;
+    const target = at.id === 'nai-preset-host' ? document.body : at;
+    const send = (type) => { const dt = new DataTransfer(); dt.items.add(f); const e = new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: dt, clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 }); target.dispatchEvent(e); return e.defaultPrevented; };
+    let took = false;
+    try { send('dragenter'); await wait(120); send('dragover'); await wait(60); took = send('drop'); } catch (e) { took = false; }
+    const opened = await until(() => document.querySelectorAll('body *').length > before + 8 || [...document.querySelectorAll('button')].some((b) => /import|불러오|가져오/i.test(b.textContent)), took ? 2500 : 700);
+    if (opened) return toast('NovelAI에 건넸어요. 뜬 창에서 프롬프트, Undesired Content, Characters, Settings를 고르고 Import를 누르세요.');
+    savePng(f);
+    toast('화면에 바로 못 채워서 프롬이 담긴 그림을 저장했어요.\nNovelAI에서 이 그림을 넣고 Import를 고르면 채워져요. 프리셋을 켜 두면 안 채워도 그대로 생성돼요.', true);
   }
 
   /* ---------- 그림에서 작태 꺼내기 ---------- */
@@ -432,6 +479,7 @@
     return `<div class="now ${S.on ? 'on' : ''}">${thumb(st)}<div><b>${st ? esc(st.name) : '작태를 골라 주세요'}</b><span>${cs.length ? cs.map((c) => esc(c.name)).join(', ') : '캐릭터 없음'}</span><small>${st ? setLine(st) : ''}</small></div></div>
     <button class="main ${S.on ? 'on' : ''}" data-a="toggle">${S.on ? '켜짐 · 누르면 끄기' : '이 조합으로 켜기'}</button>
     <p class="hint">${S.on ? '생성을 누르면 이 조합으로 나가요. NovelAI 화면의 글자는 안 바뀌어요.' : '지금은 꺼져 있어서 NovelAI 화면에 적힌 대로 생성돼요.'}</p>
+    ${st ? `<div class="two"><button data-a="fill">NovelAI 칸에 채우기</button><button data-a="png">프롬 담긴 그림 저장</button></div>` : ''}
     ${st ? `<details><summary>프롬프트 보기·복사</summary>${block('기본 프롬프트', [st.base, S.extra].filter(Boolean).join(', '))}${block('원치 않는 콘텐츠', st.neg)}${cs.map((c) => block(esc(c.name), c.prompt) + block(esc(c.name) + ' 원치 않는 콘텐츠', c.neg)).join('')}</details>` : ''}
     <h3>새 프롬 넣기</h3>
     <button class="drop" data-a="img"><b>${touch ? '그림 고르기' : '그림 끌어다 놓기'}</b><span>${touch ? 'NovelAI에서 저장한 원본 · 여러 장 가능' : '또는 눌러서 파일 고르기 · 여러 장 가능'}</span></button>
@@ -496,6 +544,8 @@
     else if (a === 'got-use') return takeGot(true);
     else if (a === 'got-save') return takeGot(false);
     else if (a === 'got-char') { keepGot(); S.chars = S.chars.includes(id) ? S.chars.filter((x) => x !== id) : [...S.chars, id]; view.who = S.chars.length ? 'mine' : view.chars.length ? 'pic' : 'none'; save(); return reGot(); }
+    else if (a === 'fill') return fillScreen();
+    else if (a === 'png') { savePng(await presetPng()); return toast('저장했어요. 다른 기기의 프리셋이나 NovelAI에 넣으면 돼요.'); }
     else if (a === 'cp') { const t = b.closest('.pb').querySelector('p').textContent; try { await navigator.clipboard.writeText(t); toast('복사했어요.'); } catch (err) { window.prompt('아래 글을 복사해 주세요.', t); } return; }
     else if (a === 'toggle') { S.on = !S.on; save(); if (S.on && small()) open = false; render(); if (S.on) await matchModel(); else toast('껐어요. 이제 화면에 적힌 내용대로 생성돼요.'); return; }
     else if (a === 'style') { S.style = id; save(); render(); if (S.on) await matchModel(); return; }
@@ -504,7 +554,7 @@
     else if (a === 'edit-char') view = { edit: 'char', id };
     else if (a === 'new-style') { const s = cleanStyle({ name: '새 작태' }); S.styles.push(s); S.style = s.id; save(); view = { edit: 'style', id: s.id }; }
     else if (a === 'new-char') { const c = cleanChar({ name: '새 캐릭터' }); S.charList.push(c); save(); view = { edit: 'char', id: c.id }; }
-    else if (a === 'clip') { let t = ''; try { t = await navigator.clipboard.readText(); } catch (err) { /* 권한 없음 */ } if (t.trim()) return fromText(t); view = { edit: 'paste' }; render(); toast('클립보드를 읽을 수 없어서 붙여넣기 칸을 열었어요.'); return; }
+    else if (a === 'clip') { let t = ''; try { t = await navigator.clipboard.readText(); } catch (err) { /* 권한 없음 */ } if (t.trim()) return fromText(t); view = { edit: 'paste' }; render(); toast('아래 칸을 길게 눌러 붙여넣고 추가하기를 누르세요.'); return; }
     else if (a === 'paste') view = { edit: 'paste' };
     else if (a === 'paste-ok') return fromText(val('txt'));
     else if (a === 'img') return root.getElementById('file').click();
