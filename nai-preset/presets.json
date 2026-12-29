@@ -1,6 +1,6 @@
 {
  "version": "1.14.0",
- "news": 42,
+ "news": 43,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -890,8 +890,8 @@
   {
    "id": "c-erena-bun",
    "name": "에레나 발랄 · 토끼 눈매",
-   "prompt": "girl, 1.3::adult woman in her mid 20s::, slender, slim waist, 1.2::lovely, pretty face::, pale skin, 1.3::brown hair::, 1.6::short bob cut, jaw-length hair::, 1.3::straight smooth hair, rounded silhouette, tapered nape::, 1.2::hair tucked behind ear::, 1.4::full soft bangs, rounded bangs covering forehead, eyebrow-length bangs::, sidelocks, 1.6::perfectly round eyes, doe eyes::, 1.4::tareme, rounded upper eyelids, soft downturned eye corners::, 1.4::big round irises, irises touching eyelids::, short soft eyelashes, sparkling eyes, eye highlights, 1.4::brown eyes::, small cute nose, thin eyebrows, 1.3::cheerful, lively, bright happy smile::, open mouth, light blush, looking at viewer, 1.2::head tilt::, 1.4::pure white dress::, lace trim, short sleeves, modest neckline",
-   "neg": "boy, 1.4::child, loli, childlike proportions::, tall, muscular, plump, wide hips, blue hair, black hair, 1.4::black eyes, red eyes, orange eyes::, two-tone hair, gradient hair, pink hair, 1.5::long hair, medium hair, shoulder-length hair::, 1.5::curly hair, curled ends, flipped ends, wavy hair, drill hair::, hair bun, animal ears, rabbit ears, 1.4::parted bangs, swept bangs, hair between eyes, exposed forehead::, 1.5::tsurime, cat eyes, upturned eyes, narrow eyes, winged eyeliner, sharp eye corners, elongated eyes, long eyelashes::, 1.4::half-closed eyes, closed eyes, almond eyes::, 1.4::wide-eyed, surprised, sclera visible around iris, small irises::, 1.2::calm, serious, melancholy::, sharp face, mole, 1.3::cleavage, see-through, lingerie, underwear, short dress::, grey dress, green dress, black dress, tailcoat, suit, military uniform, epaulettes, bowtie, gloves, veil"
+   "prompt": "girl, 1.3::adult woman in her mid 20s::, slender, slim waist, 1.2::lovely, pretty face::, pale skin, 1.3::brown hair::, 1.6::short bob cut, jaw-length hair::, 1.3::straight smooth hair, rounded silhouette, tapered nape::, 1.2::hair tucked behind ear::, 1.5::side part, visible hair parting, side-parted bangs::, 1.3::wispy eyebrow-length bangs, bangs sweeping from the part toward the temples::, sidelocks, 1.6::perfectly round eyes, doe eyes::, 1.4::tareme, rounded upper eyelids, soft downturned eye corners::, 1.4::big round irises, irises touching eyelids::, short soft eyelashes, sparkling eyes, eye highlights, 1.4::brown eyes::, small cute nose, thin eyebrows, 1.3::cheerful, lively, bright happy smile::, open mouth, light blush, looking at viewer, 1.2::head tilt::, 1.4::pure white dress::, lace trim, short sleeves, modest neckline",
+   "neg": "boy, 1.4::child, loli, childlike proportions::, tall, muscular, plump, wide hips, blue hair, black hair, 1.4::black eyes, red eyes, orange eyes::, two-tone hair, gradient hair, pink hair, 1.5::long hair, medium hair, shoulder-length hair::, 1.5::curly hair, curled ends, flipped ends, wavy hair, drill hair::, hair bun, animal ears, rabbit ears, 1.5::blunt bangs, straight-cut bangs, hime cut::, hair between eyes, bare forehead, 1.5::tsurime, cat eyes, upturned eyes, narrow eyes, winged eyeliner, sharp eye corners, elongated eyes, long eyelashes::, 1.4::half-closed eyes, closed eyes, almond eyes::, 1.4::wide-eyed, surprised, sclera visible around iris, small irises::, 1.2::calm, serious, melancholy::, sharp face, mole, 1.3::cleavage, see-through, lingerie, underwear, short dress::, grey dress, green dress, black dress, tailcoat, suit, military uniform, epaulettes, bowtie, gloves, veil"
   },
   {
    "id": "c-erena-joy",
