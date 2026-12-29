@@ -1,6 +1,6 @@
 {
  "version": "1.13.0",
- "news": 25,
+ "news": 26,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -37,6 +37,36 @@
    "seed": null,
    "base": "1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, film grain, scan artifacts, worst quality, bad quality, jpeg artifacts, very displeasing, chromatic aberration, dithering, halftone, screentone, multiple views, logo, too many watermarks, negative space, blank page, low quality, bad anatomy, bad hands, bad feet, bad proportions, worst quality, jpeg artifacts, watermark, logo, name, artist:Ame (Uten Cancel), artist:da_mao_banlangen, artist:gaoo_(frpjx283), artist:ishikawa hideki, 5::makeup::, 1.3::heavy shading, dark, painterly, 3d::, sepia, shark teeth, beard, mustache, multiple boys, halo, background halo, blurry"
+  },
+  {
+   "id": "s-mix-16",
+   "name": "시험 16 · 붉은 선 플랫",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 5,
+   "rescale": 0.2,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "seed": null,
+   "base": "1girl, solo, 0.8::artist:choo_hye_yeon::, 0.5::artist:mgmg 1012::, -3::artist collaboration::, year 2024, year 2025, upper body, white background, simple background, 1.5::red lineart, colored lineart, thin delicate lineart::, 1.4::flat color, limited palette, pale color::, 1.1::hatching (texture)::, pale pink skin, light blue shadows, high key, best quality, detailed hair, very aesthetic, masterpiece, no text",
+   "neg": "1.5::black outlines, thick outlines, black shadows, high contrast::, 1.4::gradient, glossy, shiny hair, soft shading, airbrushed::, 1.3::realistic, 3d, painterly, thick paint::, 1.2::monochrome, greyscale, dark, neon, purple theme::, nsfw, lowres, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, multiple views, bad anatomy, bad hands, extra digits, watermark, logo, text"
+  },
+  {
+   "id": "s-mix-17",
+   "name": "시험 17 · 붉은 선 + 하늘",
+   "model": "nai-diffusion-4-5-full",
+   "steps": 28,
+   "scale": 5,
+   "rescale": 0.2,
+   "sampler": "k_euler_ancestral",
+   "noise": "karras",
+   "width": 832,
+   "height": 1216,
+   "seed": null,
+   "base": "1girl, solo, 0.8::artist:choo_hye_yeon::, 0.5::artist:mgmg 1012::, -3::artist collaboration::, year 2024, year 2025, upper body, 1.2::blue sky, cumulonimbus cloud, day, outdoors::, cyan theme, 1.5::red lineart, colored lineart, thin delicate lineart::, 1.4::flat color, limited palette, pale color::, 1.1::hatching (texture)::, pale pink skin, light blue shadows, high key, best quality, detailed hair, very aesthetic, masterpiece, no text",
+   "neg": "1.5::black outlines, thick outlines, black shadows, high contrast::, 1.4::gradient, glossy, shiny hair, soft shading, airbrushed::, 1.3::realistic, 3d, painterly, thick paint::, 1.2::monochrome, greyscale, dark, neon, purple theme::, nsfw, lowres, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, multiple views, bad anatomy, bad hands, extra digits, watermark, logo, text"
   },
   {
    "id": "s-mix-13",
@@ -450,6 +480,16 @@
   }
  ],
  "duo": {
+  "s-mix-16": {
+   "p": "1boy, 1girl, 0.8::artist:choo_hye_yeon::, 0.5::artist:mgmg 1012::, -3::artist collaboration::, year 2024, year 2025, upper body, white background, simple background, 1.5::red lineart, colored lineart, thin delicate lineart::, 1.4::flat color, limited palette, pale color::, 1.1::hatching (texture)::, pale pink skin, light blue shadows, high key, best quality, detailed hair, very aesthetic, masterpiece, no text",
+   "n": "1.5::black outlines, thick outlines, black shadows, high contrast::, 1.4::gradient, glossy, shiny hair, soft shading, airbrushed::, 1.3::realistic, 3d, painterly, thick paint::, 1.2::monochrome, greyscale, dark, neon, purple theme::, nsfw, lowres, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, multiple views, bad anatomy, bad hands, extra digits, watermark, logo, text, multiple boys, multiple girls",
+   "r": 0.2
+  },
+  "s-mix-17": {
+   "p": "1boy, 1girl, 0.8::artist:choo_hye_yeon::, 0.5::artist:mgmg 1012::, -3::artist collaboration::, year 2024, year 2025, upper body, 1.2::blue sky, cumulonimbus cloud, day, outdoors::, cyan theme, 1.5::red lineart, colored lineart, thin delicate lineart::, 1.4::flat color, limited palette, pale color::, 1.1::hatching (texture)::, pale pink skin, light blue shadows, high key, best quality, detailed hair, very aesthetic, masterpiece, no text",
+   "n": "1.5::black outlines, thick outlines, black shadows, high contrast::, 1.4::gradient, glossy, shiny hair, soft shading, airbrushed::, 1.3::realistic, 3d, painterly, thick paint::, 1.2::monochrome, greyscale, dark, neon, purple theme::, nsfw, lowres, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, multiple views, bad anatomy, bad hands, extra digits, watermark, logo, text, multiple boys, multiple girls",
+   "r": 0.2
+  },
   "s-mix-13": {
    "p": "1boy, 1girl, 0.9::artist:mgmg 1012::, 0.9::artist:muksal::, 0.9::artist:nong 345::, 0.3::artist:kim eb::, 0.3::artist:kayu (yukagoin)::, -3::artist collaboration::, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text",
    "n": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry, multiple boys, multiple girls",
