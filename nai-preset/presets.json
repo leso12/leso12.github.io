@@ -1,6 +1,6 @@
 {
- "version": "1.12.0",
- "news": 23,
+ "version": "1.13.0",
+ "news": 24,
  "pick": {
   "style": "s-airy-a",
   "chars": [
@@ -64,7 +64,7 @@
    "noise": "karras",
    "width": 832,
    "height": 1216,
-   "seed": 66234947,
+   "seed": null,
    "base": "1girl, solo, artist:mgmg 1012, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry"
   },
@@ -79,7 +79,7 @@
    "noise": "karras",
    "width": 832,
    "height": 1216,
-   "seed": 66234947,
+   "seed": null,
    "base": "1girl, solo, artist:kim eb, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry"
   },
@@ -94,7 +94,7 @@
    "noise": "karras",
    "width": 832,
    "height": 1216,
-   "seed": 66234947,
+   "seed": null,
    "base": "1girl, solo, artist:muksal, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry"
   },
@@ -109,7 +109,7 @@
    "noise": "karras",
    "width": 832,
    "height": 1216,
-   "seed": 66234947,
+   "seed": null,
    "base": "1girl, solo, artist:nong 345, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry"
   },
@@ -124,7 +124,7 @@
    "noise": "karras",
    "width": 832,
    "height": 1216,
-   "seed": 66234947,
+   "seed": null,
    "base": "1girl, solo, artist:kayu (yukagoin), year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text",
    "neg": "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry"
   },

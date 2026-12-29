@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NAI 작태 프리셋
 // @namespace    seulgi.nai.preset
-// @version      1.12.0
+// @version      1.13.0
 // @description  작태와 캐릭터를 골라 두면, 생성 버튼을 누를 때 프롬프트와 설정을 자동으로 맞춰 줍니다. (비공식)
 // @match        https://novelai.net/*
 // @run-at       document-start
@@ -18,7 +18,7 @@
   if (window.__naiPreset) return;
   window.__naiPreset = true;
 
-  const VERSION = '1.12.0', SITE = 'https://leso12.github.io/nai-preset/';
+  const VERSION = '1.13.0', SITE = 'https://leso12.github.io/nai-preset/';
   const KEY = 'naiPreset.v1';
   const GEN = /\/ai\/generate-image(-stream)?(\?|$)/;
   const MODELS = {
@@ -42,15 +42,15 @@
         base: '1boy, solo, 0.8::artist:choo_hye_yeon::, 0.8::artist:soybean_(hisoybean)::, 0.7::artist:mery_(yangmalgage)::, 0.7::artist:m_m_pb::, 1.0::artist:bannri, artist:etceteraart::, 1.0::artist:bloodybeni::, -5::artist collaboration::, -3::multiple views::, year 2024, year 2025, upper body, straight-on, facing viewer, light grey background, simple background, 1.2::clean thin lineart, flat color, light shading::, pale colors, bright, best quality, perfect anatomy, detailed line, detailed hair' + Q45, neg: UC45 + AIRY_NEG },
       { id: 's-mix-12', name: '시험 12 · 다섯 작가 섞기', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: "1girl, solo, 0.7::artist:mgmg 1012::, 0.7::artist:kim eb::, 0.7::artist:muksal::, 0.7::artist:nong 345::, 0.7::artist:kayu (yukagoin)::, -3::artist collaboration::, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text", neg: "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry" },
-      { id: 's-one-1', name: '작가1 · mgmg만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: 66234947,
+      { id: 's-one-1', name: '작가1 · mgmg만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: "1girl, solo, artist:mgmg 1012, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text", neg: "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry" },
-      { id: 's-one-2', name: '작가2 · kim eb만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: 66234947,
+      { id: 's-one-2', name: '작가2 · kim eb만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: "1girl, solo, artist:kim eb, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text", neg: "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry" },
-      { id: 's-one-3', name: '작가3 · muksal만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: 66234947,
+      { id: 's-one-3', name: '작가3 · muksal만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: "1girl, solo, artist:muksal, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text", neg: "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry" },
-      { id: 's-one-4', name: '작가4 · nong만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: 66234947,
+      { id: 's-one-4', name: '작가4 · nong만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: "1girl, solo, artist:nong 345, year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text", neg: "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry" },
-      { id: 's-one-5', name: '작가5 · kayu만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: 66234947,
+      { id: 's-one-5', name: '작가5 · kayu만', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: "1girl, solo, artist:kayu (yukagoin), year 2024, year 2025, upper body, white background, simple background, soft lighting, best quality, detailed hair, very aesthetic, masterpiece, no text", neg: "nsfw, lowres, artistic error, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, monochrome, greyscale, multiple views, artist collaboration, bad anatomy, bad hands, extra digits, watermark, signature, logo, text, blurry" },
       { id: 's-mix-11', name: '시험 11 · 여캐 몽글', model: 'nai-diffusion-4-5-full', steps: 28, scale: 5, rescale: 0.2, sampler: 'k_euler_ancestral', noise: 'karras', width: 832, height: 1216, seed: null,
         base: "1girl, solo, 1.1::artist:choo_hye_yeon::, 0.5::artist:quasarcake::, 0.4::artist:ningen mame::, -3::artist collaboration::, year 2024, year 2025, upper body, white background, simple background, 1.3::brown lineart, red lineart, thin delicate lineart::, 1.2::pale color, white theme, flat color, soft cel shading::, peach shadows, lavender shadows, translucent pale skin, soft lighting, high key, best quality, detailed hair, very aesthetic, masterpiece, no text", neg: "1.4::black outlines, thick outlines, black shadows, high contrast::, 1.3::realistic, 3d, painterly, thick paint, gradient background, drop shadow::, 1.2::monochrome, greyscale, dark, neon, purple theme::, nsfw, lowres, worst quality, bad quality, jpeg artifacts, very displeasing, film grain, halftone, screentone, multiple views, bad anatomy, bad hands, extra digits, watermark, logo, text" },
@@ -296,7 +296,7 @@
       if (!window.confirm('프리셋이 ' + p.steps + '스텝, ' + p.width + '×' + p.height + '라서 화면에 보이는 것보다 Anlas가 더 들 수 있어요. 그래도 생성할까요?')) throw new Blocked('생성을 취소했어요.');
     }
     const refs = Array.isArray(p.director_reference_images) ? p.director_reference_images.length : 0;
-    toast((edited ? '✎ 화면에서 고친 글로 · ' : '✓ ') + [st.name, ...chars.map((c) => c.name)].join(' · ') + (isNew ? '' : ' · i2i') + (refs ? ' · 참조' : ''));
+    toast((edited ? '✎ 화면에서 고친 글로 · ' : '✓ ') + [st.name, ...chars.map((c) => c.name)].join(' · ') + (st.seed !== null ? ' · 시드 고정' : '') + (isNew ? '' : ' · i2i') + (refs ? ' · 참조' : ''));
     return out;
   }
   /* 얼굴 고정: 고른 캐릭터의 기준 그림을 NovelAI 정밀 참조(Character)로 붙임. 켰을 때만, 한 명일 때만 (둘을 넣으면 얼굴이 섞임) */
@@ -399,13 +399,13 @@
   /* ---------- NovelAI 화면 칸에 채우기: 프롬프트를 담은 PNG를 NovelAI의 불러오기 기능에 건넴 ---------- */
   const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
   const crc = (u) => { let c = 0xffffffff; for (const b of u) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  async function presetPng() {
+  async function presetPng(noSeed) {
     const st = curStyle(), cs = curChars();
     const base = fullBase();
     const c = { prompt: base, steps: st.steps, height: st.height, width: st.width, scale: st.scale, uncond_scale: 0, cfg_rescale: st.rescale, n_samples: 1, noise_schedule: st.noise, sampler: st.sampler, legacy_v3_extend: false, uc: st.neg, request_type: 'PromptGenerateRequest',
       v4_prompt: { caption: { base_caption: base, char_captions: cs.map((x, i) => ({ char_caption: x.prompt, centers: [spot(i, cs.length)] })) }, use_coords: cs.length === 2, use_order: true, legacy_uc: false },
       v4_negative_prompt: { caption: { base_caption: st.neg, char_captions: cs.map((x, i) => ({ char_caption: x.neg, centers: [spot(i, cs.length)] })) }, use_coords: false, use_order: false, legacy_uc: false } };
-    if (st.seed !== null) c.seed = st.seed;
+    if (st.seed !== null && !noSeed) c.seed = st.seed;
     const hash = Object.keys(KNOWN_SOURCE).find((k) => KNOWN_SOURCE[k] === st.model);
     const info = { Title: 'NAI preset', Description: base, Software: 'NovelAI', Source: 'NovelAI Diffusion ' + (/4-5/.test(st.model) ? 'V4.5' : 'V5') + (hash ? ' ' + hash : ''), Comment: JSON.stringify(c).replace(/[\u0080-\uffff]/g, (x) => '\\u' + x.charCodeAt(0).toString(16).padStart(4, '0')) };
     const cv = document.createElement('canvas'); cv.width = 208; cv.height = 304;
@@ -456,6 +456,15 @@
     else { const p = row('prompt'); if (!p || !p.look) return; on = p.look === x.look; } // Prompt는 처음부터 체크돼 있음
     if (on !== want) x.ctl.click();
   }
+  /* 예전에 프리셋이 화면 시드 칸에 넣어 둔 값만 지움. 직접 넣은 시드는 그대로 */
+  function clearSeed() {
+    const mine = new Set(['66234947', ...S.styles.filter((x) => x.seed !== null).map((x) => String(x.seed))]);
+    for (const e of document.querySelectorAll('input')) {
+      if (!mine.has(e.value.trim()) || !/^(number|text)$/.test(e.type)) continue;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, '');
+      e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
   /* 고른 조합을 NovelAI 화면 칸에 채움. 불러오기 창의 체크와 Import까지 대신 누름 */
   async function fillScreen(manual) {
     const st = curStyle(); if (!st) return manual ? toast('작태를 먼저 골라 주세요', true) : false;
@@ -463,7 +472,7 @@
     filling = true; again = false;
     const key = combo(); let ok = false, left = false;
     try {
-      const f = await presetPng(), host = document.getElementById('nai-preset-host');
+      const f = await presetPng(true), host = document.getElementById('nai-preset-host');
       const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
       const target = document.elementsFromPoint(cx, cy).find((e) => e !== host) || document.body;
       for (const type of ['dragenter', 'dragover', 'drop']) {
@@ -475,12 +484,13 @@
       if (d) {
         await wait(150);
         for (const l of ['prompt', 'undesired content', 'characters', 'settings']) tick(d.box, l, true);
-        tick(d.box, 'seed', st.seed !== null);
+        tick(d.box, 'seed', false); // 시드는 보낼 때 넣음. 화면 칸에 남으면 NovelAI가 같은 설정이라며 생성을 막음
         await wait(120);
         const b = importBox(); if (b) b.btn.click();
         ok = !!(await until(() => !importBox(), 2500)); left = !ok;
       }
     } catch (e) { ok = false; }
+    clearSeed();
     filling = false;
     if (ok) filled = key;
     if (again) return fillScreen(manual);
